@@ -33,13 +33,15 @@ def predict_batch(input_tensor, model, en_tokenizer, device):
         generated = [[] for _ in range(batch_size)]  # 每个样本的生成结果
         finished = [False for _ in range(batch_size)]  # 标记每个样本是否已生成 <eos>
 
+        # ===== 步骤 16：自回归生成（推理阶段）=====
+        # 训练时所有位置并行预测；推理时每次只取最后一位的概率，采样/greedy 选词，拼回输入再重复 7→16
         for step in range(1, config.SEQ_LEN):  # 逐位置生成，最多 SEQ_LEN 步
-            tgt_mask = model.transformer.generate_square_subsequent_mask(decoder_input.shape[1]).to(device)  # 因果掩码
+            tgt_mask = model.transformer.generate_square_subsequent_mask(decoder_input.shape[1]).to(device)  # 因果掩码（步骤 8）
             tgt_pad_mask = (decoder_input == en_tokenizer.pad_token_index)  # 目标 pad 掩码
 
-            decoder_output = model.decode(decoder_input, memory, tgt_mask, tgt_pad_mask, src_pad_mask)  # 解码
+            decoder_output = model.decode(decoder_input, memory, tgt_mask, tgt_pad_mask, src_pad_mask)  # 解码（步骤 7~14）
 
-            predict_indexes = decoder_output[:, -1, :].argmax(dim=-1)  # 取最后一位的输出，选概率最大的索引（贪心）
+            predict_indexes = decoder_output[:, -1, :].argmax(dim=-1)  # 步骤 15 Softmax 后取最后一位输出，选概率最大的索引（贪心）
 
             for i in range(batch_size):  # 遍历每个样本
                 if finished[i]:  # 已结束的样本跳过
@@ -52,7 +54,7 @@ def predict_batch(input_tensor, model, en_tokenizer, device):
             if all(finished):  # 全部生成结束则提前停止
                 break
 
-            decoder_input = torch.cat([decoder_input, predict_indexes.unsqueeze(1)], dim=1)  # 把新生成的词拼接到解码器输入
+            decoder_input = torch.cat([decoder_input, predict_indexes.unsqueeze(1)], dim=1)  # 把新生成的词拼回解码器输入（重复 7→16）
 
         return generated  # 返回每个样本的英文索引列表
 
