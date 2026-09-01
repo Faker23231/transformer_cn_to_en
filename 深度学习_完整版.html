@@ -1,0 +1,2033 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>深度学习</title>
+<script>
+window.MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']],
+    displayMath: [['$$', '$$'], ['\\[', '\\]']],
+    processEscapes: true
+  },
+  svg: { fontCache: 'global' },
+  options: {
+    skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+  }
+};
+</script>
+<script id="MathJax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" async></script>
+<script>
+// jsdelivr 加载失败时回退到 cdnjs
+(function () {
+  var s = document.getElementById('MathJax-script');
+  if (!s) return;
+  s.addEventListener('error', function () {
+    var fallback = document.createElement('script');
+    fallback.src = 'https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.js';
+    fallback.async = true;
+    document.head.appendChild(fallback);
+  });
+})();
+</script>
+<style>
+  :root {
+    --bg: #f6f7f9;
+    --card: #ffffff;
+    --ink: #1f2328;
+    --muted: #656d76;
+    --accent: #3b5bdb;
+    --accent-soft: #eef2fd;
+    --border: #e5e8ee;
+    --code-bg: #f3f4f7;
+    --table-head: #f0f3f9;
+    --table-stripe: #fafbfc;
+    --quote-bg: #f6f8fb;
+    --quote-bar: #3b5bdb;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", sans-serif;
+    line-height: 1.75;
+    font-size: 15.5px;
+  }
+  .page {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 40px 48px 80px;
+    background: var(--card);
+    box-shadow: 0 0 0 1px var(--border);
+  }
+  h1 {
+    font-size: 30px;
+    line-height: 1.3;
+    margin: 0 0 8px;
+    letter-spacing: .5px;
+  }
+  .subtitle {
+    color: var(--muted);
+    font-size: 14px;
+    margin: 0 0 24px;
+  }
+  .toc {
+    background: var(--accent-soft);
+    border: 1px solid #dde5fb;
+    border-radius: 10px;
+    padding: 18px 22px;
+    margin: 16px 0 32px;
+  }
+  .toc b { color: var(--accent); }
+  .toc ol { margin: 10px 0 0; padding-left: 20px; }
+  .toc a { color: var(--ink); text-decoration: none; }
+  .toc a:hover { color: var(--accent); text-decoration: underline; }
+  h2 {
+    font-size: 22px;
+    margin: 40px 0 14px;
+    padding-left: 12px;
+    border-left: 4px solid var(--accent);
+  }
+  h3 { font-size: 18px; margin: 28px 0 10px; }
+  h4 { font-size: 16px; margin: 22px 0 8px; }
+  p { margin: 10px 0; }
+  strong { color: #111827; }
+  code {
+    background: var(--code-bg);
+    border: 1px solid #e3e6eb;
+    border-radius: 4px;
+    padding: 1px 5px;
+    font-family: "JetBrains Mono", "SF Mono", Consolas, "Courier New", monospace;
+    font-size: 13px;
+    color: #c7254e;
+  }
+  pre {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 16px;
+    overflow-x: auto;
+    font-family: "JetBrains Mono", "SF Mono", Consolas, "Courier New", monospace;
+    font-size: 13px;
+    line-height: 1.6;
+  }
+  pre code { background: none; border: none; padding: 0; color: #383e46; }
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    margin: 14px 0;
+    font-size: 14px;
+  }
+  th, td {
+    border: 1px solid var(--border);
+    padding: 8px 12px;
+    text-align: left;
+    vertical-align: top;
+  }
+  th { background: var(--table-head); font-weight: 600; }
+  tr:nth-child(even) td { background: var(--table-stripe); }
+  blockquote {
+    margin: 14px 0;
+    padding: 10px 16px;
+    background: var(--quote-bg);
+    border-left: 4px solid var(--quote-bar);
+    border-radius: 0 6px 6px 0;
+    color: #3a4047;
+  }
+  ul, ol { padding-left: 24px; }
+  li { margin: 4px 0; }
+  hr { border: none; border-top: 1px solid var(--border); margin: 34px 0; }
+  mjx-container { font-size: 100% !important; }
+  .note {
+    background: #fff8e6;
+    border: 1px solid #f0dfae;
+    border-radius: 6px;
+    padding: 10px 14px;
+    margin: 12px 0;
+  }
+  a.back { color: var(--accent); }
+  .fn { display: grid; grid-template-columns: minmax(0,1fr) 360px; gap: 22px; align-items: start; margin: 10px 0 18px; }
+  .fn-txt { min-width: 0; }
+  .fn-plot svg { width: 100%; }
+  .fn-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 18px; margin: 16px 0 6px; }
+  @media (max-width: 760px) {
+    .fn { grid-template-columns: 1fr; }
+    .fn-grid { grid-template-columns: 1fr; }
+  }
+/* ===== 12.13 Transformer 执行顺序图详解（合并自 Transformer_顺序图详解.html）===== */
+.tf-detail {
+  --blue:#1a73e8; --blue-bg:#e8f0fe; --orange:#e37400; --orange-bg:#fef7e0;
+  --green:#188038; --green-bg:#e6f4ea; --purple:#a142f4; --purple-bg:#f3e8fd; --red:#e53935;
+}
+.tf-detail .diagram-card { text-align:center; margin:16px 0; background:#fff; border:1px solid #dadce0; border-radius:12px; padding:20px 24px; box-shadow:0 1px 3px rgba(0,0,0,.06); }
+.tf-detail .diagram-card svg { width:100%; max-width:860px; height:auto; display:block; margin:0 auto; }
+.tf-detail h4.tf-sec { font-size:17px; margin:28px 0 12px; padding-left:10px; border-left:4px solid #1a73e8; }
+.tf-detail h4.tf-sec.dec { border-color:#e37400; }
+.tf-detail h4.tf-sec.out { border-color:#a142f4; }
+.tf-detail h4.tf-sec.mem { border-color:#5f6368; }
+.tf-detail .step { display:flex; gap:14px; align-items:flex-start; padding:12px 0; border-bottom:1px dashed #dadce0; }
+.tf-detail .step:last-child { border-bottom:none; }
+.tf-detail .badge { flex:0 0 34px; width:34px; height:34px; border-radius:50%; background:#e53935; color:#fff; font-weight:bold; font-size:15px; display:flex; align-items:center; justify-content:center; margin-top:3px; }
+.tf-detail .step-body { flex:1; }
+.tf-detail .step-title { font-weight:bold; font-size:15.5px; }
+.tf-detail .step-title .en { color:#5f6368; font-weight:normal; font-size:13px; margin-left:6px; }
+.tf-detail .step-desc { font-size:14px; color:#3c4043; margin-top:2px; }
+.tf-detail .shape { display:inline-block; font-family:Consolas,"Courier New",monospace; font-size:12.5px; background:#f1f3f4; border-radius:4px; padding:1px 8px; margin-top:4px; color:#3c4043; }
+.tf-detail .formula { background:#f8f9fa; border-left:3px solid #1a73e8; padding:8px 14px; margin:6px 0; border-radius:0 6px 6px 0; font-family:"Cambria Math","Times New Roman",serif; font-style:italic; font-size:15px; overflow-x:auto; }
+.tf-detail .note { background:#fef7e0; border:1px solid #fdd663; border-radius:8px; padding:10px 14px; margin:12px 0; font-size:13.5px; color:#7c5a00; }
+.tf-detail .note b { color:#b06000; }
+.tf-detail .tag { display:inline-block; font-size:12px; border-radius:10px; padding:0 10px; margin-left:8px; vertical-align:2px; }
+.tf-detail .tag.enc { background:#e8f0fe; color:#1a73e8; }
+.tf-detail .tag.dec { background:#fef7e0; color:#e37400; }
+.tf-detail .toc { font-size:13.5px; color:#5f6368; background:transparent; border:none; padding:0; margin:10px 0; }
+.tf-detail .toc b { color:#1f2328; }
+.tf-detail .toc a { color:#1a73e8; text-decoration:none; margin-right:14px; }
+.tf-detail .toc a:hover { text-decoration:underline; }
+.tf-detail table { font-size:14px; }
+.tf-detail .subtitle { text-align:center; color:#5f6368; font-size:14px; margin:0 0 16px; }
+
+</style>
+</head>
+<body>
+<div class="page">
+
+<h1>DeepLearning to NLP</h1>
+<p class="subtitle">written by zzk </p>
+
+<div class="toc">
+  <b>目录</b>
+  <ol>
+    <li><a href="#s0">学习路线总览</a></li>
+    <li><a href="#s1">张量（Tensor）</a></li>
+    <li><a href="#s2">激活函数</a></li>
+    <li><a href="#s3">损失函数</a></li>
+    <li><a href="#s4">参数初始化</a></li>
+    <li><a href="#s5">训练三要素</a></li>
+    <li><a href="#s6">卷积神经网络（CNN）</a></li>
+    <li><a href="#s7">词向量（Word2Vec）</a></li>
+    <li><a href="#s8">RNN</a></li>
+    <li><a href="#s9">LSTM</a></li>
+    <li><a href="#s10">GRU</a></li>
+    <li><a href="#s11">Seq2Seq + Attention</a></li>
+    <li><a href="#s12">Transformer</a>
+    <ul style="margin:2px 0 0 0;padding-left:20px">
+      <li><a href="#s12-13">12.13 执行顺序图详解（编号 1→16）</a></li>
+    </ul>
+  </li>
+    <li><a href="#s13">全链路递进总结</a></li>
+  </ol>
+</div>
+
+<!-- ============ 0 ============ -->
+<h2 id="s0">0. 学习路  线总览（先建立全局观）</h2>
+<p>深度学习解决的核心问题：<strong>给一堆数据，让模型自动学出「输入 → 输出」的映射</strong>。整条技术路线是在一步步解决前一个方案的缺陷中演进出来的：</p>
+<pre>【数据载体】张量 Tensor（一切数据/参数的统一容器）
+      │
+      ▼
+【非线性能力】全连接层 + 激活函数（否则多层=一层，学不了复杂规律）
+      │
+      ▼
+【衡量好坏】损失函数（误差的标尺）
+      │
+      ▼
+【怎么学】梯度下降 + 反向传播（沿负梯度方向更新参数）
+      │
+      ▼
+【起点设定】参数初始化（决定收敛快慢，避免梯度消失/爆炸）
+      │
+      ▼
+【序列建模】词向量(Word2Vec) → RNN（引入"顺序/上下文"概念）
+      │                 └─ 缺陷：梯度消失/爆炸，学不了长依赖
+      ▼
+【门控改良】LSTM → GRU（用"门"控制信息流动，缓解梯度消失）
+      │        └─ 缺陷：仍无法并行，长距离仍受限
+      ▼
+【动态对齐】Seq2Seq + Attention（解码时动态关注源句相关位置）
+      │                          └─ 缺陷：核心仍是 RNN，无法并行
+      ▼
+【彻底并行】Transformer（丢弃 RNN，纯 Self-Attention + 位置编码）</pre>
+<p><strong>一句话串起递进逻辑</strong>：每一代结构都是为了修上一代的 bug —— RNN 修了「词向量无顺序」的 bug，LSTM/GRU 修了「RNN 梯度消失」的 bug，Attention 修了「固定上下文向量丢失信息」的 bug，Transformer 修了「RNN 无法并行、长距离受限」的 bug。</p>
+
+<!-- ============ 1 ============ -->
+<h2 id="s1">1. 张量（Tensor）</h2>
+<h3>1.1 基本概念</h3>
+<ul>
+  <li><strong>定义</strong>：Tensor 是 PyTorch 的核心数据结构，可理解为「NumPy 数组的升级版」——既能存多维数据，又支持 GPU 加速、自动微分。</li>
+  <li><strong>地位</strong>：深度学习里所有数据（图像、文本、声音）都要先转成 Tensor 才能运算；<strong>模型参数、损失值、准确率</strong>也都是 Tensor。</li>
+  <li><strong>与 NumPy 关系</strong>：<code>tensor.numpy()</code> 转换后<strong>内存共享</strong>（改一个另一个也变），需独立副本用 <code>.numpy().copy()</code>。</li>
+</ul>
+<h3>1.2 维度（dim / shape）</h3>
+<table>
+  <tr><th>维度</th><th>名称</th><th>例子</th><th>shape</th><th>典型用途</th></tr>
+  <tr><td>0 维</td><td>标量</td><td><code>torch.tensor(10)</code></td><td><code>torch.Size([])</code></td><td>损失值、准确率</td></tr>
+  <tr><td>1 维</td><td>向量</td><td><code>torch.tensor([1,2,3])</code></td><td><code>[4]</code></td><td>特征向量、序列</td></tr>
+  <tr><td>2 维</td><td>矩阵</td><td><code>torch.tensor([[1,2,3],[4,5,6]])</code></td><td><code>[2,3]</code></td><td>批量数据、特征矩阵</td></tr>
+  <tr><td>3 维</td><td>高维</td><td>三层嵌套列表</td><td><code>[2,2,3]</code></td><td>彩色图/批量序列</td></tr>
+  <tr><td>4 维</td><td>—</td><td>—</td><td><code>[N,C,H,W]</code></td><td>批量图像</td></tr>
+</table>
+<blockquote><strong>要点</strong>：dim=0 是「矩阵个数」，dim=1 是「行」，dim=2 是「列」。<code>sum(dim=0)</code> 即「压掉第 0 维」（把多个矩阵对应位置相加）。</blockquote>
+<h3>1.3 常用创建方式</h3>
+<ul>
+  <li><strong>基于内容</strong>：<code>torch.tensor(...)</code>（最常用，按数据推断 dtype）</li>
+  <li><strong>基于形状</strong>：<code>torch.Tensor(2,3,5)</code>、<code>torch.zeros/ones/full/eye</code></li>
+  <li><strong>序列</strong>：<code>torch.arange(start,end,step)</code>（[start,end) 左闭右开）、<code>torch.linspace(start,end,steps)</code>（自动算步长）</li>
+  <li><strong>随机</strong>：<code>torch.rand</code>（均匀 [0,1)）、<code>torch.randint</code>、<code>torch.randn</code>（标准正态 N(0,1)）、<code>torch.normal(μ,σ)</code>、<code>torch.randperm</code>（洗牌）</li>
+  <li><strong>随机种子</strong>：<code>torch.manual_seed(42)</code> 保证可复现</li>
+</ul>
+<h3>1.4 常用运算（重点记忆）</h3>
+<table>
+  <tr><th>类别</th><th>API</th><th>说明</th></tr>
+  <tr><td>加</td><td><code>+</code> / <code>add</code> / <code>add_</code></td><td><code>add_</code> 带下划线=<strong>原地操作</strong>（改原张量）</td></tr>
+  <tr><td>乘</td><td><code>*</code> / <code>mul</code></td><td>对位相乘（逐元素）</td></tr>
+  <tr><td>矩阵乘</td><td><code>@</code> / <code>matmul</code></td><td>满足 <code>(m,n)@(n,p)</code>；高维自动做批量 matmul</td></tr>
+  <tr><td>统计</td><td><code>sum/mean/max/min(dim=)</code></td><td>按维度压缩求和/均值/最值</td></tr>
+  <tr><td>转置</td><td><code>.T</code> / <code>.mT</code> / <code>transpose</code> / <code>permute</code></td><td><code>mT</code> 只转最后两维；<code>permute</code> 重排所有维</td></tr>
+  <tr><td>变形</td><td><code>reshape</code> / <code>view</code> / <code>squeeze</code> / <code>unsqueeze</code></td><td><code>view</code> 要求内存连续，<code>reshape</code> 不要求（推荐）</td></tr>
+  <tr><td>拼接</td><td><code>cat(dim=)</code> / <code>stack(dim=)</code></td><td><code>stack</code> = 先 unsqueeze 再 cat，会新增一维</td></tr>
+  <tr><td>索引</td><td><code>t[1,2,3]</code> / 切片 <code>t[1:, :]</code> / 布尔掩码 <code>t[t&gt;5]</code></td><td>布尔掩码用于条件筛选</td></tr>
+</table>
+<blockquote><strong>难点提示</strong>：<code>view</code> 对转置后的非连续张量会报错，需先 <code>.contiguous()</code>；日常优先用 <code>reshape</code> 省心。</blockquote>
+
+<!-- ============ 2 ============ -->
+<h2 id="s2">2. 激活函数（Activation Functions）</h2>
+<h3>2.1 为什么需要</h3>
+<p>全连接层本质是「矩阵乘法 + 偏置」= <strong>线性变换</strong>。若只有线性层，多层堆叠仍是线性（<code>f(g(x))</code> 还是线性），网络只能表达线性关系。激活函数<strong>引入非线性</strong>，让网络能拟合任意复杂函数。</p>
+<h3>2.2 逐个总结</h3>
+<div class="fn">
+  <div class="fn-txt">
+    <h4>① Sigmoid</h4>
+    $$\sigma(x)=\frac{1}{1+e^{-x}}$$
+    <ul>
+      <li><strong>输出范围</strong>：$(0,1)$，可当概率</li>
+      <li><strong>优点</strong>：平滑、输出有界、天然概率解释</li>
+      <li><strong>缺点</strong>：<strong>梯度消失</strong>（两端导数趋近 0）；输出均值非 0（0.5），不以 0 为中心</li>
+      <li><strong>场景</strong>：二分类输出层</li>
+    </ul>
+  </div>
+  <div class="fn-plot"><svg viewBox="0 0 340 250" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:340px;display:block;background:#fff;border:1px solid #e5e8ee;border-radius:8px">
+  <line x1="52" y1="16" x2="52" y2="210" stroke="#e9edf2"/>
+  <line x1="74" y1="16" x2="74" y2="210" stroke="#e9edf2"/>
+  <line x1="97" y1="16" x2="97" y2="210" stroke="#e9edf2"/>
+  <line x1="120" y1="16" x2="120" y2="210" stroke="#e9edf2"/>
+  <line x1="142" y1="16" x2="142" y2="210" stroke="#e9edf2"/>
+  <line x1="165" y1="16" x2="165" y2="210" stroke="#e9edf2"/>
+  <line x1="210" y1="16" x2="210" y2="210" stroke="#e9edf2"/>
+  <line x1="233" y1="16" x2="233" y2="210" stroke="#e9edf2"/>
+  <line x1="256" y1="16" x2="256" y2="210" stroke="#e9edf2"/>
+  <line x1="278" y1="16" x2="278" y2="210" stroke="#e9edf2"/>
+  <line x1="301" y1="16" x2="301" y2="210" stroke="#e9edf2"/>
+  <line x1="324" y1="16" x2="324" y2="210" stroke="#e9edf2"/>
+  <line x1="52" y1="210" x2="324" y2="210" stroke="#e9edf2"/>
+  <line x1="52" y1="60" x2="324" y2="60" stroke="#e9edf2"/>
+  <line x1="52" y1="187" x2="324" y2="187" stroke="#8a94a6" stroke-width="1.3"/>
+  <line x1="188" y1="16" x2="188" y2="210" stroke="#8a94a6" stroke-width="1.3"/>
+  <polyline points="52,187 55,187 58,187 61,187 64,186 67,186 70,186 73,186 76,186 79,186 82,186 85,186 88,185 91,185 94,185 97,184 100,184 103,184 106,183 109,183 112,182 115,181 118,180 121,180 124,179 127,177 130,176 133,175 136,173 139,171 142,169 145,167 148,165 151,162 154,159 157,156 160,153 163,149 166,145 169,141 172,136 175,132 178,127 181,122 184,117 188,113 191,108 194,103 197,98 200,93 203,89 206,84 209,80 212,76 215,72 218,69 221,66 224,63 227,60 230,58 233,56 236,54 239,52 242,50 245,49 248,48 251,46 254,45 257,45 260,44 263,43 266,42 269,42 272,41 275,41 278,41 281,40 284,40 287,40 290,39 293,39 296,39 299,39 302,39 305,39 308,39 311,39 314,38 317,38 320,38 324,38" fill="none" stroke="#e11d48" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <text x="46" y="213" font-size="9.5" fill="#6b7280" text-anchor="end" font-family="Arial">-0.15</text>
+  <text x="46" y="63" font-size="9.5" fill="#6b7280" text-anchor="end" font-family="Arial">0.85</text>
+  <text x="52" y="224" font-size="9.5" fill="#6b7280" text-anchor="middle" font-family="Arial">-6</text>
+  <text x="74" y="224" font-size="9.5" fill="#6b7280" text-anchor="middle" font-family="Arial">-5</text>
+  <text x="97" y="224" font-size="9.5" fill="#6b7280" text-anchor="middle" font-family="Arial">-4</text>
+  <text x="120" y="224" font-size="9.5" fill="#6b7280" text-anchor="middle" font-family="Arial">-3</text>
+  <text x="142" y="224" font-size="9.5" fill="#6b7280" text-anchor="middle" font-family="Arial">-2</text>
+  <text x="165" y="224" font-size="9.5" fill="#6b7280" text-anchor="middle" font-family="Arial">-1</text>
+  <text x="210" y="224" font-size="9.5" fill="#6b7280" text-anchor="middle" font-family="Arial">1</text>
+  <text x="233" y="224" font-size="9.5" fill="#6b7280" text-anchor="middle" font-family="Arial">2</text>
+  <text x="256" y="224" font-size="9.5" fill="#6b7280" text-anchor="middle" font-family="Arial">3</text>
+  <text x="278" y="224" font-size="9.5" fill="#6b7280" text-anchor="middle" font-family="Arial">4</text>
+  <text x="301" y="224" font-size="9.5" fill="#6b7280" text-anchor="middle" font-family="Arial">5</text>
+  <text x="324" y="224" font-size="9.5" fill="#6b7280" text-anchor="middle" font-family="Arial">6</text>
+  <text x="188" y="224" font-size="9.5" fill="#6b7280" text-anchor="middle" font-family="Arial">0</text>
+  <text x="52" y="10" font-size="11" font-weight="600" fill="#111827" font-family="Arial">Sigmoid</text>
+</svg></div>
+</div>
+
+<div class="fn">
+  <div class="fn-txt">
+    <h4>② Tanh（双曲正切）</h4>
+    $$\tanh(x)=\frac{e^x-e^{-x}}{e^x+e^{-x}}$$
+    <ul>
+      <li><strong>输出范围</strong>：$(-1,1)$</li>
+      <li><strong>优点</strong>：输出均值为 0，对中心化数据友好；是 Sigmoid 的拉伸平移版</li>
+      <li><strong>缺点</strong>：仍有<strong>梯度消失</strong>（两端饱和）</li>
+      <li><strong>场景</strong>：浅层网络隐藏层，替代 Sigmoid；RNN 默认激活函数</li>
+    </ul>
+  </div>
+  <div class="fn-plot"><svg viewBox="0 0 340 250" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:340px;display:block;background:#fff;border:1px solid #e5e8ee;border-radius:8px">
+  <line x1="52" y1="16" x2="52" y2="210" stroke="#e9edf2"/>
+  <line x1="74" y1="16" x2="74" y2="210" stroke="#e9edf2"/>
+  <line x1="97" y1="16" x2="97" y2="210" stroke="#e9edf2"/>
+  <line x1="120" y1="16" x2="120" y2="210" stroke="#e9edf2"/>
+  <line x1="142" y1="16" x2="142" y2="210" stroke="#e9edf2"/>
+  <line x1="165" y1="16" x2="165" y2="210" stroke="#e9edf2"/>
+  <line x1="210" y1="16" x2="210" y2="210" stroke="#e9edf2"/>
+  <line x1="233" y1="16" x2="233" y2="210" stroke="#e9edf2"/>
+  <line x1="256" y1="16" x2="256" y2="210" stroke="#e9edf2"/>
+  <line x1="278" y1="16" x2="278" y2="210" stroke="#e9edf2"/>
+  <line x1="301" y1="16" x2="301" y2="210" stroke="#e9edf2"/>
+  <line x1="324" y1="16" x2="324" y2="210" stroke="#e9edf2"/>
+  <line x1="52" y1="210" x2="324" y2="210" stroke="#e9edf2"/>
+  <line x1="52" y1="135" x2="324" y2="135" stroke="#e9edf2"/>
+  <line x1="52" y1="60" x2="324" y2="60" stroke="#e9edf2"/>
+  <line x1="52" y1="113" x2="324" y2="113" stroke="#8a94a6" stroke-width="1.3"/>
+  <line x1="188" y1="16" x2="188" y2="210" stroke="#8a94a6" stroke-width="1.3"/>
+  <polyline points="52,187 55,187 58,187 61,187 64,187 67,187 70,187 73,187 76,187 79,187 82,187 85,187 88,187 91,187 94,187 97,187 100,187 103,187 106,187 109,187 112,187 115,187 118,187 121,187 124,187 127,186 130,186 133,186 136,186 139,185 142,184 145,184 148,183 151,181 154,180 157,177 160,175 163,171 166,167 169,162 172,156 175,149 178,141 181,132 184,122 188,113 191,103 194,93 197,84 200,76 203,69 206,63 209,58 212,54 215,50 218,48 221,45 224,44 227,42 230,41 233,41 236,40 239,39 242,39 245,39 248,39 251,38 254,38 257,38 260,38 263,38 266,38 269,38 272,38 275,38 278,38 281,38 284,38 287,38 290,38 293,38 296,38 299,38 302,38 305,38 308,38 311,38 314,38 317,38 320,38 324,38" fill="none" stroke="#7c3aed" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <text x="46" y="213" font-size="9.5" fill="#6b7280" text-anchor="end" font-family="Arial">-1.3</text>
+  <text x="46" y="138" font-size="9.5" fill="#6b7280" text-anchor="end" font-family="Arial">-0.3</text>
+  <text x="46" y="63" font-size="9.5" fill="#6b7280" text-anchor="end" font-family="Arial">0.7</text>
+  <text x="52" y="224" font-size="9.5" fill="#6b7280" text-anchor="middle" font-family="Arial">-6</text>
+  <text x="74" y="224" font-size="9.5" fill="#6b7280" text-anchor="middle" font-family="Arial">-5</text>
+  <text x="97" y="224" font-size="9.5" fill="#6b7280" text-anchor="middle" font-family="Arial">-4</text>
+  <text x="120" y="224" font-size="9.5" fill="#6b7280" text-anchor="middle" font-family="Arial">-3</text>
+  <text x="142" y="224" font-size="9.5" fill="#6b7280" text-anchor="middle" font-family="Arial">-2</text>
+  <text x="165" y="224" font-size="9.5" fill="#6b7280" text-anchor="middle" font-family="Arial">-1</text>
+  <text x="210" y="224" font-size="9.5" fill="#6b7280" text-anchor="middle" font-family="Arial">1</text>
+  <text x="233" y="224" font-size="9.5" fill="#6b7280" text-anchor="middle" font-family="Arial">2</text>
+  <text x="256" y="224" font-size="9.5" fill="#6b7280" text-anchor="middle" font-family="Arial">3</text>
+  <text x="278" y="224" font-size="9.5" fill="#6b7280" text-anchor="middle" font-family="Arial">4</text>
+  <text x="301" y="224" font-size="9.5" fill="#6b7280" text-anchor="middle" font-family="Arial">5</text>
+  <text x="324" y="224" font-size="9.5" fill="#6b7280" text-anchor="middle" font-family="Arial">6</text>
+  <text x="188" y="224" font-size="9.5" fill="#6b7280" text-anchor="middle" font-family="Arial">0</text>
+  <text x="52" y="10" font-size="11" font-weight="600" fill="#111827" font-family="Arial">Tanh</text>
+</svg></div>
+</div>
+
+<div class="fn">
+  <div class="fn-txt">
+    <h4>③ ReLU（Rectified Linear Unit）</h4>
+    $$\mathrm{ReLU}(x)=\max(0,x)$$
+    <ul>
+      <li><strong>输出范围</strong>：$[0,+\infty)$</li>
+      <li><strong>优点</strong>：<strong>计算高效</strong>（只需比较）；正区间梯度恒为 1，<strong>缓解梯度消失</strong>；是隐藏层首选</li>
+      <li><strong>缺点</strong>：<strong>神经元死亡</strong>（负输入梯度恒 0，该神经元永久失活）</li>
+      <li><strong>场景</strong>：CNN、MLP 等绝大多数隐藏层</li>
+    </ul>
+  </div>
+  <div class="fn-plot"><svg viewBox="0 0 340 250" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:340px;display:block;background:#fff;border:1px solid #e5e8ee;border-radius:8px">
+  <line x1="52" y1="16" x2="52" y2="210" stroke="#e9edf2"/>
+  <line x1="79" y1="16" x2="79" y2="210" stroke="#e9edf2"/>
+  <line x1="106" y1="16" x2="106" y2="210" stroke="#e9edf2"/>
+  <line x1="133" y1="16" x2="133" y2="210" stroke="#e9edf2"/>
+  <line x1="160" y1="16" x2="160" y2="210" stroke="#e9edf2"/>
+  <line x1="215" y1="16" x2="215" y2="210" stroke="#e9edf2"/>
+  <line x1="242" y1="16" x2="242" y2="210" stroke="#e9edf2"/>
+  <line x1="269" y1="16" x2="269" y2="210" stroke="#e9edf2"/>
+  <line x1="296" y1="16" x2="296" y2="210" stroke="#e9edf2"/>
+  <line x1="324" y1="16" x2="324" y2="210" stroke="#e9edf2"/>
+  <line x1="52" y1="210" x2="324" y2="210" stroke="#e9edf2"/>
+  <line x1="52" y1="182" x2="324" y2="182" stroke="#e9edf2"/>
+  <line x1="52" y1="154" x2="324" y2="154" stroke="#e9edf2"/>
+  <line x1="52" y1="126" x2="324" y2="126" stroke="#e9edf2"/>
+  <line x1="52" y1="99" x2="324" y2="99" stroke="#e9edf2"/>
+  <line x1="52" y1="71" x2="324" y2="71" stroke="#e9edf2"/>
+  <line x1="52" y1="43" x2="324" y2="43" stroke="#e9edf2"/>
+  <line x1="52" y1="16" x2="324" y2="16" stroke="#e9edf2"/>
+  <line x1="52" y1="168" x2="324" y2="168" stroke="#8a94a6" stroke-width="1.3"/>
+  <line x1="188" y1="16" x2="188" y2="210" stroke="#8a94a6" stroke-width="1.3"/>
+  <polyline points="52,168 55,168 58,168 61,168 64,168 67,168 70,168 73,168 76,168 79,168 82,168 85,168 88,168 91,168 94,168 97,168 100,168 103,168 106,168 109,168 112,168 115,168 118,168 121,168 124,168 127,168 130,168 133,168 136,168 139,168 142,168 145,168 148,168 151,168 154,168 157,168 160,168 163,168 166,168 169,168 172,168 175,168 178,168 181,168 184,168 188,168 191,165 194,162 197,159 200,156 203,153 206,149 209,146 212,143 215,140 218,137 221,134 224,131 227,128 230,125 233,122 236,119 239,116 242,113 245,109 248,106 251,103 254,100 257,97 260,94 263,91 266,88 269,85 272,82 275,79 278,76 281,72 284,69 287,66 290,63 293,60 296,57 299,54 302,51 305,48 308,45 311,42 314,39 317,36 320,32 324,29" fill="none" stroke="#059669" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <text x="46" y="213" font-size="9.5" fill="#6b7280" text-anchor="end" font-family="Arial">-1.5</text>
+  <text x="46" y="185" font-size="9.5" fill="#6b7280" text-anchor="end" font-family="Arial">-0.5</text>
+  <text x="46" y="157" font-size="9.5" fill="#6b7280" text-anchor="end" font-family="Arial">0.5</text>
+  <text x="46" y="129" font-size="9.5" fill="#6b7280" text-anchor="end" font-family="Arial">1.5</text>
+  <text x="46" y="102" font-size="9.5" fill="#6b7280" text-anchor="end" font-family="Arial">2.5</text>
+  <text x="46" y="74" font-size="9.5" fill="#6b7280" text-anchor="end" font-family="Arial">3.5</text>
+  <text x="46" y="46" font-size="9.5" fill="#6b7280" text-anchor="end" font-family="Arial">4.5</text>
+  <text x="46" y="19" font-size="9.5" fill="#6b7280" text-anchor="end" font-family="Arial">5.5</text>
+  <text x="52" y="224" font-size="9.5" fill="#6b7280" text-anchor="middle" font-family="Arial">-5</text>
+  <text x="79" y="224" font-size="9.5" fill="#6b7280" text-anchor="middle" font-family="Arial">-4</text>
+  <text x="106" y="224" font-size="9.5" fill="#6b7280" text-anchor="middle" font-family="Arial">-3</text>
+  <text x="133" y="224" font-size="9.5" fill="#6b7280" text-anchor="middle" font-family="Arial">-2</text>
+  <text x="160" y="224" font-size="9.5" fill="#6b7280" text-anchor="middle" font-family="Arial">-1</text>
+  <text x="215" y="224" font-size="9.5" fill="#6b7280" text-anchor="middle" font-family="Arial">1</text>
+  <text x="242" y="224" font-size="9.5" fill="#6b7280" text-anchor="middle" font-family="Arial">2</text>
+  <text x="269" y="224" font-size="9.5" fill="#6b7280" text-anchor="middle" font-family="Arial">3</text>
+  <text x="296" y="224" font-size="9.5" fill="#6b7280" text-anchor="middle" font-family="Arial">4</text>
+  <text x="324" y="224" font-size="9.5" fill="#6b7280" text-anchor="middle" font-family="Arial">5</text>
+  <text x="188" y="224" font-size="9.5" fill="#6b7280" text-anchor="middle" font-family="Arial">0</text>
+  <text x="52" y="10" font-size="11" font-weight="600" fill="#111827" font-family="Arial">ReLU</text>
+</svg></div>
+</div>
+
+<div class="fn">
+  <div class="fn-txt">
+    <h4>④ Softmax</h4>
+    $$\mathrm{Softmax}(x_i)=\frac{e^{x_i}}{\sum_j e^{x_j}}$$
+    <ul>
+      <li><strong>输出范围</strong>：$(0,1)$ 且<strong>所有输出之和为 1</strong></li>
+      <li><strong>作用</strong>：把任意实数向量归一化成概率分布（多分类）</li>
+      <li><strong>关键参数</strong>：<code>dim</code> 指定归一化维度，通常 <code>dim=-1</code></li>
+      <li><strong>场景</strong>：多分类输出层；注意<strong>训练时 CrossEntropyLoss 已内置 Softmax</strong>，输出层不必重复加</li>
+    </ul>
+  </div>
+  <div class="fn-plot"><svg viewBox="0 0 340 250" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:340px;display:block;background:#fff;border:1px solid #e5e8ee;border-radius:8px">
+  <line x1="52" y1="210" x2="324" y2="210" stroke="#8a94a6" stroke-width="1.3"/>
+  <line x1="52" y1="16" x2="52" y2="210" stroke="#8a94a6" stroke-width="1.3"/>
+  <rect x="62" y="184" width="32" height="25" rx="3" fill="#3b5bdb" opacity="0.62"/>
+  <text x="79" y="224" font-size="9.5" fill="#6b7280" text-anchor="middle" font-family="Arial">x1</text>
+  <text x="79" y="179" font-size="9.5" fill="#3b5bdb" text-anchor="middle" font-family="Arial">0.13</text>
+  <rect x="117" y="206" width="32" height="3" rx="3" fill="#3b5bdb" opacity="0.56"/>
+  <text x="133" y="224" font-size="9.5" fill="#6b7280" text-anchor="middle" font-family="Arial">x2</text>
+  <text x="133" y="201" font-size="9.5" fill="#3b5bdb" text-anchor="middle" font-family="Arial">0.02</text>
+  <rect x="171" y="58" width="32" height="151" rx="3" fill="#3b5bdb" opacity="1.00"/>
+  <text x="188" y="224" font-size="9.5" fill="#6b7280" text-anchor="middle" font-family="Arial">x3</text>
+  <text x="188" y="53" font-size="9.5" fill="#3b5bdb" text-anchor="middle" font-family="Arial">0.78</text>
+  <rect x="226" y="198" width="32" height="11" rx="3" fill="#3b5bdb" opacity="0.58"/>
+  <text x="242" y="224" font-size="9.5" fill="#6b7280" text-anchor="middle" font-family="Arial">x4</text>
+  <text x="242" y="193" font-size="9.5" fill="#3b5bdb" text-anchor="middle" font-family="Arial">0.06</text>
+  <rect x="280" y="210" width="32" height="0" rx="3" fill="#3b5bdb" opacity="0.55"/>
+  <text x="296" y="224" font-size="9.5" fill="#6b7280" text-anchor="middle" font-family="Arial">x5</text>
+  <text x="296" y="205" font-size="9.5" fill="#3b5bdb" text-anchor="middle" font-family="Arial">0.0</text>
+  <text x="52" y="10" font-size="11" font-weight="600" fill="#111827" font-family="Arial">Softmax 输出概率（和=1）</text>
+</svg></div>
+</div>
+
+<h4>⑤ ReLU 变体 / 平滑激活函数（解决神经元死亡）</h4>
+<table>
+  <tr><th>函数</th><th>公式/形式</th><th>特点</th></tr>
+  <tr><td>LeakyReLU</td><td>$f(x)=\max(\alpha x, x)$，α=0.01</td><td>负数给一个小斜率，解决死亡</td></tr>
+  <tr><td>PReLU</td><td>同上，α <strong>可学习</strong></td><td>斜率可训练，效果更优但增加计算（形状同 LeakyReLU）</td></tr>
+  <tr><td>RReLU</td><td>斜率<strong>随机</strong></td><td>训练随机、测试固定（形状同 LeakyReLU）</td></tr>
+  <tr><td>SiLU/Swish</td><td>$f(x)=x\cdot\sigma(x)$</td><td>平滑、无死区，无需调参</td></tr>
+  <tr><td>GELU</td><td>$f(x)=x\cdot\Phi(x)\approx 0.5x\,(1+\tanh(\cdot))$</td><td><strong>Transformer 默认激活</strong>，平滑近似 ReLU</td></tr>
+  <tr><td>Softplus</td><td>$f(x)=\ln(1+e^x)$</td><td>ReLU 的平滑近似，无 0 值</td></tr>
+</table>
+<div class="fn-grid">
+  <div><svg viewBox="0 0 340 250" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:340px;display:block;background:#fff;border:1px solid #e5e8ee;border-radius:8px">
+  <line x1="52" y1="16" x2="52" y2="210" stroke="#e9edf2"/>
+  <line x1="79" y1="16" x2="79" y2="210" stroke="#e9edf2"/>
+  <line x1="106" y1="16" x2="106" y2="210" stroke="#e9edf2"/>
+  <line x1="133" y1="16" x2="133" y2="210" stroke="#e9edf2"/>
+  <line x1="160" y1="16" x2="160" y2="210" stroke="#e9edf2"/>
+  <line x1="215" y1="16" x2="215" y2="210" stroke="#e9edf2"/>
+  <line x1="242" y1="16" x2="242" y2="210" stroke="#e9edf2"/>
+  <line x1="269" y1="16" x2="269" y2="210" stroke="#e9edf2"/>
+  <line x1="296" y1="16" x2="296" y2="210" stroke="#e9edf2"/>
+  <line x1="324" y1="16" x2="324" y2="210" stroke="#e9edf2"/>
+  <line x1="52" y1="210" x2="324" y2="210" stroke="#e9edf2"/>
+  <line x1="52" y1="182" x2="324" y2="182" stroke="#e9edf2"/>
+  <line x1="52" y1="154" x2="324" y2="154" stroke="#e9edf2"/>
+  <line x1="52" y1="126" x2="324" y2="126" stroke="#e9edf2"/>
+  <line x1="52" y1="99" x2="324" y2="99" stroke="#e9edf2"/>
+  <line x1="52" y1="71" x2="324" y2="71" stroke="#e9edf2"/>
+  <line x1="52" y1="43" x2="324" y2="43" stroke="#e9edf2"/>
+  <line x1="52" y1="16" x2="324" y2="16" stroke="#e9edf2"/>
+  <line x1="52" y1="168" x2="324" y2="168" stroke="#8a94a6" stroke-width="1.3"/>
+  <line x1="188" y1="16" x2="188" y2="210" stroke="#8a94a6" stroke-width="1.3"/>
+  <polyline points="52,169 55,169 58,169 61,169 64,169 67,169 70,169 73,169 76,169 79,169 82,169 85,169 88,169 91,169 94,169 97,169 100,169 103,169 106,169 109,169 112,169 115,169 118,169 121,169 124,169 127,169 130,169 133,168 136,168 139,168 142,168 145,168 148,168 151,168 154,168 157,168 160,168 163,168 166,168 169,168 172,168 175,168 178,168 181,168 184,168 188,168 191,165 194,162 197,159 200,156 203,153 206,149 209,146 212,143 215,140 218,137 221,134 224,131 227,128 230,125 233,122 236,119 239,116 242,113 245,109 248,106 251,103 254,100 257,97 260,94 263,91 266,88 269,85 272,82 275,79 278,76 281,72 284,69 287,66 290,63 293,60 296,57 299,54 302,51 305,48 308,45 311,42 314,39 317,36 320,32 324,29" fill="none" stroke="#0891b2" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <text x="46" y="213" font-size="9.5" fill="#6b7280" text-anchor="end" font-family="Arial">-1.5</text>
+  <text x="46" y="185" font-size="9.5" fill="#6b7280" text-anchor="end" font-family="Arial">-0.5</text>
+  <text x="46" y="157" font-size="9.5" fill="#6b7280" text-anchor="end" font-family="Arial">0.5</text>
+  <text x="46" y="129" font-size="9.5" fill="#6b7280" text-anchor="end" font-family="Arial">1.5</text>
+  <text x="46" y="102" font-size="9.5" fill="#6b7280" text-anchor="end" font-family="Arial">2.5</text>
+  <text x="46" y="74" font-size="9.5" fill="#6b7280" text-anchor="end" font-family="Arial">3.5</text>
+  <text x="46" y="46" font-size="9.5" fill="#6b7280" text-anchor="end" font-family="Arial">4.5</text>
+  <text x="46" y="19" font-size="9.5" fill="#6b7280" text-anchor="end" font-family="Arial">5.5</text>
+  <text x="52" y="224" font-size="9.5" fill="#6b7280" text-anchor="middle" font-family="Arial">-5</text>
+  <text x="79" y="224" font-size="9.5" fill="#6b7280" text-anchor="middle" font-family="Arial">-4</text>
+  <text x="106" y="224" font-size="9.5" fill="#6b7280" text-anchor="middle" font-family="Arial">-3</text>
+  <text x="133" y="224" font-size="9.5" fill="#6b7280" text-anchor="middle" font-family="Arial">-2</text>
+  <text x="160" y="224" font-size="9.5" fill="#6b7280" text-anchor="middle" font-family="Arial">-1</text>
+  <text x="215" y="224" font-size="9.5" fill="#6b7280" text-anchor="middle" font-family="Arial">1</text>
+  <text x="242" y="224" font-size="9.5" fill="#6b7280" text-anchor="middle" font-family="Arial">2</text>
+  <text x="269" y="224" font-size="9.5" fill="#6b7280" text-anchor="middle" font-family="Arial">3</text>
+  <text x="296" y="224" font-size="9.5" fill="#6b7280" text-anchor="middle" font-family="Arial">4</text>
+  <text x="324" y="224" font-size="9.5" fill="#6b7280" text-anchor="middle" font-family="Arial">5</text>
+  <text x="188" y="224" font-size="9.5" fill="#6b7280" text-anchor="middle" font-family="Arial">0</text>
+  <text x="52" y="10" font-size="11" font-weight="600" fill="#111827" font-family="Arial">LeakyReLU (α=0.01)</text>
+</svg></div>
+  <div><svg viewBox="0 0 340 250" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:340px;display:block;background:#fff;border:1px solid #e5e8ee;border-radius:8px">
+  <line x1="52" y1="16" x2="52" y2="210" stroke="#e9edf2"/>
+  <line x1="74" y1="16" x2="74" y2="210" stroke="#e9edf2"/>
+  <line x1="97" y1="16" x2="97" y2="210" stroke="#e9edf2"/>
+  <line x1="120" y1="16" x2="120" y2="210" stroke="#e9edf2"/>
+  <line x1="142" y1="16" x2="142" y2="210" stroke="#e9edf2"/>
+  <line x1="165" y1="16" x2="165" y2="210" stroke="#e9edf2"/>
+  <line x1="210" y1="16" x2="210" y2="210" stroke="#e9edf2"/>
+  <line x1="233" y1="16" x2="233" y2="210" stroke="#e9edf2"/>
+  <line x1="256" y1="16" x2="256" y2="210" stroke="#e9edf2"/>
+  <line x1="278" y1="16" x2="278" y2="210" stroke="#e9edf2"/>
+  <line x1="301" y1="16" x2="301" y2="210" stroke="#e9edf2"/>
+  <line x1="324" y1="16" x2="324" y2="210" stroke="#e9edf2"/>
+  <line x1="52" y1="210" x2="324" y2="210" stroke="#e9edf2"/>
+  <line x1="52" y1="150" x2="324" y2="150" stroke="#e9edf2"/>
+  <line x1="52" y1="120" x2="324" y2="120" stroke="#e9edf2"/>
+  <line x1="52" y1="90" x2="324" y2="90" stroke="#e9edf2"/>
+  <line x1="52" y1="60" x2="324" y2="60" stroke="#e9edf2"/>
+  <line x1="52" y1="30" x2="324" y2="30" stroke="#e9edf2"/>
+  <line x1="52" y1="180" x2="324" y2="180" stroke="#8a94a6" stroke-width="1.3"/>
+  <line x1="188" y1="16" x2="188" y2="210" stroke="#8a94a6" stroke-width="1.3"/>
+  <polyline points="52,180 55,180 58,180 61,180 64,180 67,180 70,181 73,181 76,181 79,181 82,181 85,181 88,181 91,181 94,182 97,182 100,182 103,182 106,183 109,183 112,183 115,183 118,184 121,184 124,184 127,185 130,185 133,186 136,186 139,186 142,187 145,187 148,187 151,188 154,188 157,188 160,188 163,188 166,188 169,187 172,186 175,186 178,184 181,183 184,182 188,180 191,178 194,175 197,173 200,170 203,167 206,163 209,160 212,156 215,152 218,148 221,144 224,140 227,136 230,131 233,127 236,123 239,118 242,114 245,110 248,105 251,101 254,97 257,92 260,88 263,84 266,79 269,75 272,71 275,67 278,62 281,58 284,54 287,50 290,46 293,42 296,38 299,33 302,29 305,25 308,21 311,17 314,16 317,16 320,16 324,16" fill="none" stroke="#d97706" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <text x="46" y="213" font-size="9.5" fill="#6b7280" text-anchor="end" font-family="Arial">-1</text>
+  <text x="46" y="153" font-size="9.5" fill="#6b7280" text-anchor="end" font-family="Arial">1</text>
+  <text x="46" y="123" font-size="9.5" fill="#6b7280" text-anchor="end" font-family="Arial">2</text>
+  <text x="46" y="93" font-size="9.5" fill="#6b7280" text-anchor="end" font-family="Arial">3</text>
+  <text x="46" y="63" font-size="9.5" fill="#6b7280" text-anchor="end" font-family="Arial">4</text>
+  <text x="46" y="33" font-size="9.5" fill="#6b7280" text-anchor="end" font-family="Arial">5</text>
+  <text x="52" y="224" font-size="9.5" fill="#6b7280" text-anchor="middle" font-family="Arial">-6</text>
+  <text x="74" y="224" font-size="9.5" fill="#6b7280" text-anchor="middle" font-family="Arial">-5</text>
+  <text x="97" y="224" font-size="9.5" fill="#6b7280" text-anchor="middle" font-family="Arial">-4</text>
+  <text x="120" y="224" font-size="9.5" fill="#6b7280" text-anchor="middle" font-family="Arial">-3</text>
+  <text x="142" y="224" font-size="9.5" fill="#6b7280" text-anchor="middle" font-family="Arial">-2</text>
+  <text x="165" y="224" font-size="9.5" fill="#6b7280" text-anchor="middle" font-family="Arial">-1</text>
+  <text x="210" y="224" font-size="9.5" fill="#6b7280" text-anchor="middle" font-family="Arial">1</text>
+  <text x="233" y="224" font-size="9.5" fill="#6b7280" text-anchor="middle" font-family="Arial">2</text>
+  <text x="256" y="224" font-size="9.5" fill="#6b7280" text-anchor="middle" font-family="Arial">3</text>
+  <text x="278" y="224" font-size="9.5" fill="#6b7280" text-anchor="middle" font-family="Arial">4</text>
+  <text x="301" y="224" font-size="9.5" fill="#6b7280" text-anchor="middle" font-family="Arial">5</text>
+  <text x="324" y="224" font-size="9.5" fill="#6b7280" text-anchor="middle" font-family="Arial">6</text>
+  <text x="188" y="224" font-size="9.5" fill="#6b7280" text-anchor="middle" font-family="Arial">0</text>
+  <text x="52" y="10" font-size="11" font-weight="600" fill="#111827" font-family="Arial">SiLU / Swish</text>
+</svg></div>
+  <div><svg viewBox="0 0 340 250" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:340px;display:block;background:#fff;border:1px solid #e5e8ee;border-radius:8px">
+  <line x1="52" y1="16" x2="52" y2="210" stroke="#e9edf2"/>
+  <line x1="74" y1="16" x2="74" y2="210" stroke="#e9edf2"/>
+  <line x1="97" y1="16" x2="97" y2="210" stroke="#e9edf2"/>
+  <line x1="120" y1="16" x2="120" y2="210" stroke="#e9edf2"/>
+  <line x1="142" y1="16" x2="142" y2="210" stroke="#e9edf2"/>
+  <line x1="165" y1="16" x2="165" y2="210" stroke="#e9edf2"/>
+  <line x1="210" y1="16" x2="210" y2="210" stroke="#e9edf2"/>
+  <line x1="233" y1="16" x2="233" y2="210" stroke="#e9edf2"/>
+  <line x1="256" y1="16" x2="256" y2="210" stroke="#e9edf2"/>
+  <line x1="278" y1="16" x2="278" y2="210" stroke="#e9edf2"/>
+  <line x1="301" y1="16" x2="301" y2="210" stroke="#e9edf2"/>
+  <line x1="324" y1="16" x2="324" y2="210" stroke="#e9edf2"/>
+  <line x1="52" y1="210" x2="324" y2="210" stroke="#e9edf2"/>
+  <line x1="52" y1="179" x2="324" y2="179" stroke="#e9edf2"/>
+  <line x1="52" y1="148" x2="324" y2="148" stroke="#e9edf2"/>
+  <line x1="52" y1="117" x2="324" y2="117" stroke="#e9edf2"/>
+  <line x1="52" y1="86" x2="324" y2="86" stroke="#e9edf2"/>
+  <line x1="52" y1="56" x2="324" y2="56" stroke="#e9edf2"/>
+  <line x1="52" y1="25" x2="324" y2="25" stroke="#e9edf2"/>
+  <line x1="52" y1="185" x2="324" y2="185" stroke="#8a94a6" stroke-width="1.3"/>
+  <line x1="188" y1="16" x2="188" y2="210" stroke="#8a94a6" stroke-width="1.3"/>
+  <polyline points="52,185 55,185 58,185 61,185 64,185 67,185 70,185 73,185 76,185 79,185 82,185 85,185 88,185 91,185 94,185 97,185 100,185 103,185 106,185 109,185 112,185 115,185 118,185 121,185 124,185 127,185 130,185 133,185 136,186 139,186 142,186 145,187 148,187 151,188 154,188 157,189 160,189 163,190 166,190 169,190 172,190 175,190 178,189 181,188 184,187 188,185 191,183 194,180 197,177 200,173 203,170 206,165 209,161 212,157 215,152 218,148 221,143 224,138 227,134 230,129 233,125 236,120 239,116 242,112 245,107 248,103 251,99 254,95 257,91 260,86 263,82 266,78 269,74 272,70 275,66 278,62 281,58 284,53 287,49 290,45 293,41 296,37 299,33 302,29 305,25 308,21 311,17 314,16 317,16 320,16 324,16" fill="none" stroke="#2563eb" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <text x="46" y="213" font-size="9.5" fill="#6b7280" text-anchor="end" font-family="Arial">-0.8</text>
+  <text x="46" y="182" font-size="9.5" fill="#6b7280" text-anchor="end" font-family="Arial">0.2</text>
+  <text x="46" y="151" font-size="9.5" fill="#6b7280" text-anchor="end" font-family="Arial">1.2</text>
+  <text x="46" y="120" font-size="9.5" fill="#6b7280" text-anchor="end" font-family="Arial">2.2</text>
+  <text x="46" y="89" font-size="9.5" fill="#6b7280" text-anchor="end" font-family="Arial">3.2</text>
+  <text x="46" y="59" font-size="9.5" fill="#6b7280" text-anchor="end" font-family="Arial">4.2</text>
+  <text x="46" y="28" font-size="9.5" fill="#6b7280" text-anchor="end" font-family="Arial">5.2</text>
+  <text x="52" y="224" font-size="9.5" fill="#6b7280" text-anchor="middle" font-family="Arial">-6</text>
+  <text x="74" y="224" font-size="9.5" fill="#6b7280" text-anchor="middle" font-family="Arial">-5</text>
+  <text x="97" y="224" font-size="9.5" fill="#6b7280" text-anchor="middle" font-family="Arial">-4</text>
+  <text x="120" y="224" font-size="9.5" fill="#6b7280" text-anchor="middle" font-family="Arial">-3</text>
+  <text x="142" y="224" font-size="9.5" fill="#6b7280" text-anchor="middle" font-family="Arial">-2</text>
+  <text x="165" y="224" font-size="9.5" fill="#6b7280" text-anchor="middle" font-family="Arial">-1</text>
+  <text x="210" y="224" font-size="9.5" fill="#6b7280" text-anchor="middle" font-family="Arial">1</text>
+  <text x="233" y="224" font-size="9.5" fill="#6b7280" text-anchor="middle" font-family="Arial">2</text>
+  <text x="256" y="224" font-size="9.5" fill="#6b7280" text-anchor="middle" font-family="Arial">3</text>
+  <text x="278" y="224" font-size="9.5" fill="#6b7280" text-anchor="middle" font-family="Arial">4</text>
+  <text x="301" y="224" font-size="9.5" fill="#6b7280" text-anchor="middle" font-family="Arial">5</text>
+  <text x="324" y="224" font-size="9.5" fill="#6b7280" text-anchor="middle" font-family="Arial">6</text>
+  <text x="188" y="224" font-size="9.5" fill="#6b7280" text-anchor="middle" font-family="Arial">0</text>
+  <text x="52" y="10" font-size="11" font-weight="600" fill="#111827" font-family="Arial">GELU</text>
+</svg></div>
+  <div><svg viewBox="0 0 340 250" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:340px;display:block;background:#fff;border:1px solid #e5e8ee;border-radius:8px">
+  <line x1="52" y1="16" x2="52" y2="210" stroke="#e9edf2"/>
+  <line x1="74" y1="16" x2="74" y2="210" stroke="#e9edf2"/>
+  <line x1="97" y1="16" x2="97" y2="210" stroke="#e9edf2"/>
+  <line x1="120" y1="16" x2="120" y2="210" stroke="#e9edf2"/>
+  <line x1="142" y1="16" x2="142" y2="210" stroke="#e9edf2"/>
+  <line x1="165" y1="16" x2="165" y2="210" stroke="#e9edf2"/>
+  <line x1="210" y1="16" x2="210" y2="210" stroke="#e9edf2"/>
+  <line x1="233" y1="16" x2="233" y2="210" stroke="#e9edf2"/>
+  <line x1="256" y1="16" x2="256" y2="210" stroke="#e9edf2"/>
+  <line x1="278" y1="16" x2="278" y2="210" stroke="#e9edf2"/>
+  <line x1="301" y1="16" x2="301" y2="210" stroke="#e9edf2"/>
+  <line x1="324" y1="16" x2="324" y2="210" stroke="#e9edf2"/>
+  <line x1="52" y1="210" x2="324" y2="210" stroke="#e9edf2"/>
+  <line x1="52" y1="179" x2="324" y2="179" stroke="#e9edf2"/>
+  <line x1="52" y1="148" x2="324" y2="148" stroke="#e9edf2"/>
+  <line x1="52" y1="117" x2="324" y2="117" stroke="#e9edf2"/>
+  <line x1="52" y1="86" x2="324" y2="86" stroke="#e9edf2"/>
+  <line x1="52" y1="56" x2="324" y2="56" stroke="#e9edf2"/>
+  <line x1="52" y1="25" x2="324" y2="25" stroke="#e9edf2"/>
+  <line x1="52" y1="185" x2="324" y2="185" stroke="#8a94a6" stroke-width="1.3"/>
+  <line x1="188" y1="16" x2="188" y2="210" stroke="#8a94a6" stroke-width="1.3"/>
+  <polyline points="52,185 55,185 58,185 61,185 64,185 67,185 70,185 73,185 76,185 79,185 82,185 85,185 88,184 91,184 94,184 97,184 100,184 103,184 106,184 109,184 112,184 115,184 118,183 121,183 124,183 127,183 130,183 133,182 136,182 139,181 142,181 145,180 148,180 151,179 154,178 157,178 160,177 163,176 166,175 169,173 172,172 175,171 178,169 181,167 184,166 188,164 191,161 194,159 197,157 200,154 203,152 206,149 209,146 212,143 215,140 218,137 221,133 224,130 227,126 230,123 233,119 236,116 239,112 242,108 245,105 248,101 251,97 254,93 257,89 260,85 263,81 266,77 269,73 272,69 275,65 278,61 281,57 284,53 287,49 290,45 293,41 296,37 299,33 302,29 305,25 308,20 311,16 314,16 317,16 320,16 324,16" fill="none" stroke="#db2777" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <text x="46" y="213" font-size="9.5" fill="#6b7280" text-anchor="end" font-family="Arial">-0.8</text>
+  <text x="46" y="182" font-size="9.5" fill="#6b7280" text-anchor="end" font-family="Arial">0.2</text>
+  <text x="46" y="151" font-size="9.5" fill="#6b7280" text-anchor="end" font-family="Arial">1.2</text>
+  <text x="46" y="120" font-size="9.5" fill="#6b7280" text-anchor="end" font-family="Arial">2.2</text>
+  <text x="46" y="89" font-size="9.5" fill="#6b7280" text-anchor="end" font-family="Arial">3.2</text>
+  <text x="46" y="59" font-size="9.5" fill="#6b7280" text-anchor="end" font-family="Arial">4.2</text>
+  <text x="46" y="28" font-size="9.5" fill="#6b7280" text-anchor="end" font-family="Arial">5.2</text>
+  <text x="52" y="224" font-size="9.5" fill="#6b7280" text-anchor="middle" font-family="Arial">-6</text>
+  <text x="74" y="224" font-size="9.5" fill="#6b7280" text-anchor="middle" font-family="Arial">-5</text>
+  <text x="97" y="224" font-size="9.5" fill="#6b7280" text-anchor="middle" font-family="Arial">-4</text>
+  <text x="120" y="224" font-size="9.5" fill="#6b7280" text-anchor="middle" font-family="Arial">-3</text>
+  <text x="142" y="224" font-size="9.5" fill="#6b7280" text-anchor="middle" font-family="Arial">-2</text>
+  <text x="165" y="224" font-size="9.5" fill="#6b7280" text-anchor="middle" font-family="Arial">-1</text>
+  <text x="210" y="224" font-size="9.5" fill="#6b7280" text-anchor="middle" font-family="Arial">1</text>
+  <text x="233" y="224" font-size="9.5" fill="#6b7280" text-anchor="middle" font-family="Arial">2</text>
+  <text x="256" y="224" font-size="9.5" fill="#6b7280" text-anchor="middle" font-family="Arial">3</text>
+  <text x="278" y="224" font-size="9.5" fill="#6b7280" text-anchor="middle" font-family="Arial">4</text>
+  <text x="301" y="224" font-size="9.5" fill="#6b7280" text-anchor="middle" font-family="Arial">5</text>
+  <text x="324" y="224" font-size="9.5" fill="#6b7280" text-anchor="middle" font-family="Arial">6</text>
+  <text x="188" y="224" font-size="9.5" fill="#6b7280" text-anchor="middle" font-family="Arial">0</text>
+  <text x="52" y="10" font-size="11" font-weight="600" fill="#111827" font-family="Arial">Softplus</text>
+</svg></div>
+</div>
+<h3>2.3 如何选择（速查表）</h3>
+<table>
+  <tr><th>位置</th><th>首选</th><th>说明</th></tr>
+  <tr><td>隐藏层</td><td><strong>ReLU</strong></td><td>计算高效、缓解梯度消失；死亡问题靠初始化规避</td></tr>
+  <tr><td>隐藏层(ReLU 不佳)</td><td>LeakyReLU / GELU</td><td>深层网络、Transformer 场景</td></tr>
+  <tr><td>输出层·二分类</td><td><strong>Sigmoid</strong></td><td>输出概率</td></tr>
+  <tr><td>输出层·多分类</td><td><strong>Softmax</strong></td><td>输出概率分布</td></tr>
+  <tr><td>输出层·回归</td><td><strong>不用</strong></td><td>直接输出数值</td></tr>
+</table>
+<blockquote><strong>记忆</strong>：隐藏层 ReLU（老熟人），输出层看任务（二分类 Sigmoid / 多分类 Softmax / 回归无激活）。</blockquote>
+
+<!-- ============ 3 ============ -->
+<h2 id="s3">3. 损失函数（Loss Functions）</h2>
+
+<h3>3.1 概念与本质</h3>
+<p>损失函数（Loss Function）衡量<strong>模型预测值与真实标签之间的差距</strong>，它把「模型有多差」这个抽象概念，量化成一个<strong>可求导的标量</strong>。</p>
+<ul>
+  <li><strong>作用</strong>：作为「寻找最优参数的线索」——损失值越小，参数越合适。</li>
+  <li><strong>训练目标</strong>：$\min_{\theta} L(\theta)$，找到使损失最小的参数。</li>
+  <li><strong>为什么必须可导</strong>：梯度下降/反向传播要靠 $\dfrac{\partial L}{\partial w}$ 更新参数，损失不可导就无法优化。</li>
+  <li><strong>与任务的关系</strong>：损失函数的选择取决于<strong>任务类型（回归/分类）</strong>和<strong>输出层激活函数</strong>，三者必须配套（见 3.4）。</li>
+</ul>
+
+<h3>3.2 回归损失函数（预测连续值）</h3>
+<p>回归输出连续数值，损失衡量「预测值 $\hat y$ 与真实值 $y$ 的误差」。记误差 $e=\hat y - y$。</p>
+
+<h4>① MAE（L1 损失，平均绝对误差）</h4>
+$$\text{MAE}=\frac{1}{n}\sum_{i=1}^{n}\left|y_i-\hat y_i\right|=\frac{1}{n}\sum_{i=1}^{n}\left|e_i\right|$$
+<ul>
+  <li><strong>导数</strong>：$\dfrac{\partial L}{\partial \hat y}=-\operatorname{sign}(y-\hat y)$，梯度是<strong>常数</strong>（±1），与误差大小无关。</li>
+  <li><strong>优点</strong>：对<strong>异常值（离群点）稳健</strong>——不平方，大误差不会被放大；梯度恒定，不会因大误差而爆炸。</li>
+  <li><strong>缺点</strong>：在误差为 0 处<strong>不可导</strong>（V 形尖点），优化时需处理（次梯度或换 Smooth L1）。</li>
+  <li><strong>统计意义</strong>：最优预测是样本的<strong>中位数</strong>。</li>
+  <li><strong>场景</strong>：数据含较多异常值、希望不被离群点带偏时。</li>
+</ul>
+
+<h4>② MSE（L2 损失，均方误差）</h4>
+$$\text{MSE}=\frac{1}{n}\sum_{i=1}^{n}(y_i-\hat y_i)^2=\frac{1}{n}\sum_{i=1}^{n}e_i^2$$
+<ul>
+  <li><strong>导数</strong>：$\dfrac{\partial L}{\partial \hat y}=\hat y - y=e$，梯度与误差<strong>成正比</strong>（线性，非常好优化）。</li>
+  <li><strong>优点</strong>：凸函数、处处可导、梯度连续，是<strong>默认的回归损失</strong>。</li>
+  <li><strong>缺点</strong>：<strong>平方会放大异常值</strong>——一个离群点就能显著拉偏模型，对异常值敏感。</li>
+  <li><strong>统计意义</strong>：最优预测是样本的<strong>均值</strong>；误差服从高斯分布时，最小化 MSE 等价于<strong>最大似然估计</strong>。</li>
+  <li><strong>场景</strong>：数据较干净、误差近似正态分布时的默认选择。</li>
+</ul>
+
+<h4>③ Smooth L1（Huber 损失，分段）</h4>
+$$\text{SmoothL1}(e)=\begin{cases}0.5\,e^2 & |e|<1 \\ |e|-0.5 & |e|\ge 1\end{cases}$$
+<ul>
+  <li><strong>本质</strong>：<strong>小误差用 L2（平滑、可导），大误差用 L1（对异常值稳健）</strong>，各取所长。</li>
+  <li><strong>优点</strong>：0 点附近可导（弥补 MAE 缺陷），大误差惩罚又不像 MSE 爆炸（弥补 MSE 缺陷）。</li>
+  <li><strong>场景</strong>：目标检测（如 Faster R-CNN 的边界框回归）、需兼顾鲁棒性与平滑性的回归任务。</li>
+</ul>
+
+<div class="fn-plot" style="max-width:430px;margin:16px auto"><svg viewBox="0 0 430 280" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:430px;display:block;background:#fff;border:1px solid #e5e8ee;border-radius:8px">
+  <line x1="52" y1="24" x2="52" y2="236" stroke="#e9edf2"/>
+  <line x1="112" y1="24" x2="112" y2="236" stroke="#e9edf2"/>
+  <line x1="172" y1="24" x2="172" y2="236" stroke="#e9edf2"/>
+  <line x1="293" y1="24" x2="293" y2="236" stroke="#e9edf2"/>
+  <line x1="353" y1="24" x2="353" y2="236" stroke="#e9edf2"/>
+  <line x1="414" y1="24" x2="414" y2="236" stroke="#e9edf2"/>
+  <line x1="52" y1="209" x2="414" y2="209" stroke="#e9edf2"/>
+  <line x1="52" y1="183" x2="414" y2="183" stroke="#e9edf2"/>
+  <line x1="52" y1="156" x2="414" y2="156" stroke="#e9edf2"/>
+  <line x1="52" y1="130" x2="414" y2="130" stroke="#e9edf2"/>
+  <line x1="52" y1="103" x2="414" y2="103" stroke="#e9edf2"/>
+  <line x1="52" y1="77" x2="414" y2="77" stroke="#e9edf2"/>
+  <line x1="52" y1="50" x2="414" y2="50" stroke="#e9edf2"/>
+  <line x1="52" y1="24" x2="414" y2="24" stroke="#e9edf2"/>
+  <line x1="52" y1="236" x2="414" y2="236" stroke="#8a94a6" stroke-width="1.3"/>
+  <line x1="233" y1="24" x2="233" y2="236" stroke="#8a94a6" stroke-width="1.3"/>
+  <polyline points="52,156 55,157 58,159 61,160 64,161 67,163 70,164 73,165 76,167 79,168 82,169 85,171 88,172 91,173 94,175 97,176 100,177 103,179 106,180 109,181 112,183 115,184 118,185 121,186 124,188 127,189 130,190 133,192 136,193 139,194 142,196 145,197 148,198 151,200 154,201 157,202 160,204 163,205 166,206 169,208 172,209 175,210 178,212 181,213 184,214 187,216 190,217 193,218 196,220 199,221 202,222 205,224 208,225 211,226 214,228 217,229 220,230 223,232 226,233 229,234 233,236 236,234 239,233 242,232 245,230 248,229 251,228 254,226 257,225 260,224 263,222 266,221 269,220 272,218 275,217 278,216 281,214 284,213 287,212 290,210 293,209 296,208 299,206 302,205 305,204 308,202 311,201 314,200 317,198 320,197 323,196 326,194 329,193 332,192 335,190 338,189 341,188 344,186 347,185 350,184 353,183 356,181 359,180 362,179 365,177 368,176 371,175 374,173 377,172 380,171 383,169 386,168 389,167 392,165 395,164 398,163 401,161 404,160 407,159 410,157 414,156" fill="none" stroke="#e11d48" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <polyline points="52,24 55,24 58,24 61,24 64,28 67,35 70,42 73,49 76,56 79,63 82,70 85,76 88,83 91,89 94,95 97,101 100,107 103,113 106,119 109,124 112,130 115,135 118,140 121,145 124,150 127,154 130,159 133,163 136,168 139,172 142,176 145,180 148,184 151,187 154,191 157,194 160,197 163,200 166,203 169,206 172,209 175,212 178,214 181,216 184,219 187,221 190,223 193,224 196,226 199,227 202,229 205,230 208,231 211,232 214,233 217,234 220,234 223,235 226,235 229,235 233,236 236,235 239,235 242,235 245,234 248,234 251,233 254,232 257,231 260,230 263,229 266,227 269,226 272,224 275,223 278,221 281,219 284,216 287,214 290,212 293,209 296,206 299,203 302,200 305,197 308,194 311,191 314,187 317,184 320,180 323,176 326,172 329,168 332,163 335,159 338,154 341,150 344,145 347,140 350,135 353,130 356,124 359,119 362,113 365,107 368,101 371,95 374,89 377,83 380,76 383,70 386,63 389,56 392,49 395,42 398,35 401,28 404,24 407,24 410,24 414,24" fill="none" stroke="#2563eb" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <polyline points="52,169 55,171 58,172 61,173 64,175 67,176 70,177 73,179 76,180 79,181 82,183 85,184 88,185 91,186 94,188 97,189 100,190 103,192 106,193 109,194 112,196 115,197 118,198 121,200 124,201 127,202 130,204 133,205 136,206 139,208 142,209 145,210 148,212 151,213 154,214 157,216 160,217 163,218 166,220 169,221 172,222 175,224 178,225 181,226 184,227 187,228 190,229 193,230 196,231 199,231 202,232 205,233 208,233 211,234 214,234 217,235 220,235 223,235 226,235 229,235 233,236 236,235 239,235 242,235 245,235 248,235 251,234 254,234 257,233 260,233 263,232 266,231 269,231 272,230 275,229 278,228 281,227 284,226 287,225 290,224 293,222 296,221 299,220 302,218 305,217 308,216 311,214 314,213 317,212 320,210 323,209 326,208 329,206 332,205 335,204 338,202 341,201 344,200 347,198 350,197 353,196 356,194 359,193 362,192 365,190 368,189 371,188 374,186 377,185 380,184 383,183 386,181 389,180 392,179 395,177 398,176 401,175 404,173 407,172 410,171 414,169" fill="none" stroke="#059669" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <text x="52" y="252" font-size="10" fill="#6b7280" text-anchor="middle" font-family="Arial">-3</text>
+  <text x="112" y="252" font-size="10" fill="#6b7280" text-anchor="middle" font-family="Arial">-2</text>
+  <text x="172" y="252" font-size="10" fill="#6b7280" text-anchor="middle" font-family="Arial">-1</text>
+  <text x="293" y="252" font-size="10" fill="#6b7280" text-anchor="middle" font-family="Arial">1</text>
+  <text x="353" y="252" font-size="10" fill="#6b7280" text-anchor="middle" font-family="Arial">2</text>
+  <text x="414" y="252" font-size="10" fill="#6b7280" text-anchor="middle" font-family="Arial">3</text>
+  <text x="233" y="252" font-size="10" fill="#6b7280" text-anchor="middle" font-family="Arial">0</text>
+  <text x="46" y="239" font-size="10" fill="#6b7280" text-anchor="end" font-family="Arial">0</text>
+  <text x="46" y="186" font-size="10" fill="#6b7280" text-anchor="end" font-family="Arial">2</text>
+  <text x="46" y="133" font-size="10" fill="#6b7280" text-anchor="end" font-family="Arial">4</text>
+  <text x="46" y="80" font-size="10" fill="#6b7280" text-anchor="end" font-family="Arial">6</text>
+  <text x="46" y="27" font-size="10" fill="#6b7280" text-anchor="end" font-family="Arial">8</text>
+  <text x="233" y="274" font-size="11" fill="#4b5563" text-anchor="middle" font-family="Arial">误差 e = ŷ − y</text>
+  <line x1="296" y1="32" x2="314" y2="32" stroke="#e11d48" stroke-width="3" stroke-linecap="round"/>
+  <text x="320" y="35" font-size="10.5" fill="#374151" font-family="Arial">L1 = |e|</text>
+  <line x1="296" y1="51" x2="314" y2="51" stroke="#2563eb" stroke-width="3" stroke-linecap="round"/>
+  <text x="320" y="54" font-size="10.5" fill="#374151" font-family="Arial">L2 = e²</text>
+  <line x1="296" y1="70" x2="314" y2="70" stroke="#059669" stroke-width="3" stroke-linecap="round"/>
+  <text x="320" y="73" font-size="10.5" fill="#374151" font-family="Arial">Smooth L1</text>
+</svg></div>
+
+<table>
+  <tr><th>损失</th><th>公式</th><th>对异常值</th><th>0 点可导</th><th>最优预测</th><th>适用</th></tr>
+  <tr><td>MAE</td><td>$\frac{1}{n}\sum|e|$</td><td><strong>稳健</strong></td><td>❌ 不可导</td><td>中位数</td><td>含异常值</td></tr>
+  <tr><td>MSE</td><td>$\frac{1}{n}\sum e^2$</td><td><strong>敏感</strong></td><td>✅ 可导</td><td>均值</td><td>数据干净（默认）</td></tr>
+  <tr><td>Smooth L1</td><td>分段（上表）</td><td><strong>稳健</strong></td><td>✅ 可导</td><td>—</td><td>目标检测等</td></tr>
+</table>
+
+<h3>3.3 分类损失函数（预测类别/概率）</h3>
+
+<h4>① 为什么用「交叉熵」</h4>
+<p>分类模型输出的是<strong>概率分布</strong>（Sigmoid/Softmax 之后），损失要衡量「预测分布 $q$ 与真实分布 $p$」的差异。信息论里衡量两个分布差异的量叫<strong>交叉熵</strong>：</p>
+$$\text{CE}(p,q)=-\sum_{c}p_c\log q_c$$
+<ul>
+  <li><strong>信息熵</strong> $H(p)=-\sum p\log p$：真实分布自身的不确定度。</li>
+  <li><strong>交叉熵</strong> $H(p,q)=-\sum p\log q$：用 $q$ 去编码 $p$ 的代价。</li>
+  <li><strong>KL 散度</strong> $D_{KL}(p\Vert q)=H(p,q)-H(p)$：$q$ 偏离 $p$ 的程度。</li>
+</ul>
+<p>真实分布 $p$ 固定，故 $H(p)$ 为常数，所以<strong>最小化交叉熵 = 最小化 KL 散度 = 最大化似然</strong>——这就是用交叉熵当分类损失的理论依据。</p>
+
+<h4>② 二分类：BCE（二元交叉熵）</h4>
+$$\text{BCE}=-[\,y\log p+(1-y)\log(1-p)\,]$$
+<p>其中 $p=\sigma(z)$ 是预测为正类的概率。它就是 $y$ 服从<strong>伯努利分布</strong>下的<strong>负对数似然</strong>。</p>
+<ul>
+  <li><code>nn.BCELoss</code>：输入 $p$ 必须<strong>已经过 Sigmoid</strong>（在 $(0,1)$ 区间）。</li>
+  <li><code>nn.BCEWithLogitsLoss</code>：直接输入 <strong>logits</strong>（未过 Sigmoid 的原始分数），内部自动 Sigmoid + BCE。</li>
+  <li><strong>为什么 WithLogits 更稳</strong>：内部用 $\log(1+e^{z})$（log-sum-exp 技巧），避免 $p\to 0$ 时 $\log p$ 出现 $-\infty$ 的数值溢出。</li>
+</ul>
+
+<h4>③ 多分类：CrossEntropyLoss</h4>
+$$\text{CE}=-\sum_{c}y_c\log p_c=-\log p_{\text{target}}$$
+<p>其中 $p_c=\operatorname{softmax}(z)_c$，$y_c$ 是 one-hot 标签（只有真实类为 1）。</p>
+<ul>
+  <li><strong>内部组成</strong>：Softmax + NLLLoss，所以<strong>输出层不要再手动加 Softmax</strong>。</li>
+  <li><strong>标签格式</strong>：既支持<strong>类索引</strong>（<code>[1,0,5]</code>，需 <code>long</code> 类型），也支持 one-hot。</li>
+</ul>
+
+<h4>④ 为什么分类不用 MSE？（重要考点）</h4>
+<ul>
+  <li><strong>梯度消失</strong>：Softmax + MSE 时，输出概率接近 0 或 1 处梯度极小，训练极慢；交叉熵对 logits 的梯度是 $p-y$（预测减真实），<strong>与错误程度成正比</strong>，梯度信号健康。</li>
+  <li><strong>非凸性</strong>：交叉熵对 logits 是<strong>凸函数</strong>，易优化；MSE 则非凸，易陷入局部极小。</li>
+</ul>
+<blockquote><strong>一句话</strong>：分类的「预测 vs 标签」本质是概率分布的比较，交叉熵是度量分布差异的<strong>天然、且数值/优化性质最优</strong>的选择。</blockquote>
+
+<h3>3.4 损失函数与输出层激活函数如何配套（内在联系）</h3>
+<table>
+  <tr><th>任务</th><th>输出层激活</th><th>损失函数</th><th>PyTorch</th></tr>
+  <tr><td>回归</td><td>无（直接输出数值）</td><td>MSE / MAE / Smooth L1</td><td><code>nn.MSELoss</code> 等</td></tr>
+  <tr><td>二分类</td><td>Sigmoid</td><td>BCE</td><td><code>nn.BCEWithLogitsLoss</code></td></tr>
+  <tr><td>多分类</td><td>Softmax（已内置）</td><td>CrossEntropy</td><td><code>nn.CrossEntropyLoss</code></td></tr>
+</table>
+<blockquote><strong>规律</strong>：输出层激活函数「决定输出是什么」，损失函数「度量它和标签差多少」，两者必须<strong>成对出现</strong>。尤其注意 CrossEntropy / BCEWithLogits 已内置激活，<strong>别重复加</strong>。</blockquote>
+
+<h3>3.5 易错点清单</h3>
+<ul>
+  <li>❌ <code>CrossEntropyLoss</code> 前再加一层 <code>Softmax</code> → 双重 softmax，梯度错乱。</li>
+  <li>❌ <code>BCELoss</code> 直接喂 logits（没先 Sigmoid）→ 输入不在 $(0,1)$，会报错或数值异常。</li>
+  <li>❌ 分类标签没转 <code>long</code> 类型（CrossEntropyLoss 要求整数标签）。</li>
+  <li>❌ 回归任务套交叉熵 / 分类任务套 MSE → 任务与损失不匹配。</li>
+</ul>
+
+<!-- ============ 4 ============ -->
+<h2 id="s4">4. 参数初始化（Weight Initialization）</h2>
+<h3>4.1 为什么要慎重</h3>
+<p>初始化决定<strong>训练起点</strong>，直接影响收敛速度，选错会导致<strong>梯度消失/爆炸</strong>。核心矛盾：<strong>不能全初始化成同一个值</strong>。</p>
+<blockquote>⚠️ <strong>零/常数初始化的致命问题</strong>：所有权重相同 → 反向传播时梯度更新也相同 → 权重永远保持「对称」，多个神经元退化为一个，失去意义。<strong>必须随机初始化</strong>。</blockquote>
+<h3>4.2 各方法对比</h3>
+<table>
+  <tr><th>方法</th><th>PyTorch API</th><th>分布</th><th>适用激活函数</th></tr>
+  <tr><td>常数/零</td><td><code>zeros_</code> / <code>ones_</code> / <code>constant_</code></td><td>全相同</td><td>❌ 不可用（对称崩溃）</td></tr>
+  <tr><td>单位矩阵</td><td><code>eye_</code></td><td>对角线 1</td><td>特殊结构（RNN 等）</td></tr>
+  <tr><td>正态分布</td><td><code>normal_(μ,σ)</code></td><td>$X\sim N(\mu,\sigma^2)$</td><td>通用随机初始化</td></tr>
+  <tr><td>均匀分布</td><td><code>uniform_(a,b)</code></td><td>$X\sim U(a,b)$</td><td>通用随机初始化</td></tr>
+  <tr><td><strong>Xavier/Glorot</strong></td><td><code>xavier_normal_</code> / <code>xavier_uniform_</code></td><td>$\sigma=\sqrt{\dfrac{2}{n_{in}+n_{out}}}$</td><td><strong>Sigmoid / Tanh</strong></td></tr>
+  <tr><td><strong>He/Kaiming</strong></td><td><code>kaiming_normal_</code> / <code>kaiming_uniform_</code></td><td>$\sigma=\sqrt{\dfrac{2}{n_{in}}}$</td><td><strong>ReLU 及其变体</strong></td></tr>
+</table>
+<ul>
+  <li><strong>Xavier</strong>：根据输入、输出神经元数（$n_{in},n_{out}$）调整范围，保证<strong>每层输出方差≈输入方差</strong>，缓解梯度消失/爆炸。</li>
+  <li><strong>He</strong>：只根据输入数 $n_{in}$ 调整，因为 ReLU 会「砍掉一半负值」，需要更大的方差补偿。</li>
+</ul>
+<blockquote><strong>记忆口诀</strong>：Xavier 配 Sigmoid/Tanh（X→S/T），He/Kaiming 配 ReLU（H→R）。<strong>初始化要和激活函数配套</strong>，这正是「初始化 + 激活函数」的内在联系。</blockquote>
+<h3>4.3 配套的正则化手段（解决过拟合/不稳定）</h3>
+<ul>
+  <li><strong>Batch Normalization</strong>：放在「线性层之后、激活函数之前」，对每层激活值做标准化+缩放平移，好处：<strong>加快学习（可更大学习率）、不那么依赖初始值、抑制过拟合</strong>。</li>
+  <li><strong>权值衰减 (weight_decay)</strong>：对损失加 L2 范数惩罚，抑制权重过大导致的过拟合，PyTorch 优化器里 <code>weight_decay</code> 参数设置。</li>
+  <li><strong>Dropout</strong>：训练时以概率 p 随机失活神经元（输出按 $1/(1-p)$ 缩放保持期望），<strong>隐式集成</strong>效果；通常放激活函数之后。</li>
+</ul>
+
+<!-- ============ 5 ============ -->
+<h2 id="s5">5. 训练三要素：损失 → 反向传播 → 优化器</h2>
+<blockquote>这一节把「损失函数 → 反向传播 → 优化器」串起来，是理解「参数初始化为何重要」的底层逻辑。</blockquote>
+
+<h3>5.1 梯度下降回顾</h3>
+<p>优化器（Optimizer）负责<strong>更新参数</strong>：沿<strong>负梯度</strong>方向调整权重（负梯度 = 函数下降最快方向）。记梯度 $g_t=\nabla L(w_t)$，学习率 $\eta$：</p>
+$$w_{t+1} = w_t - \eta\, g_t$$
+<ul>
+  <li><strong>学习率 $\eta$</strong>：过大震荡、过小收敛慢，需调参。</li>
+  <li><strong>反向传播（BP）</strong>：算梯度的算法，详见 <strong>5.2</strong>。</li>
+  <li><strong>概念区分</strong>：<code>Batch Size</code>=每次训练样本数；<code>Iteration</code>=一个 batch 的前向+反向；<code>Epoch</code>=完整遍历一遍数据集。</li>
+</ul>
+<p><strong>三种梯度下降</strong>（按每次更新用多少样本分）：</p>
+<table>
+  <tr><th>方式</th><th>每次用多少数据</th><th>特点</th></tr>
+  <tr><td>BGD（批量）</td><td>全部数据</td><td>稳定但慢，内存吃紧</td></tr>
+  <tr><td>SGD（随机）</td><td>1 个样本</td><td>快但噪声大、震荡剧烈</td></tr>
+  <tr><td><strong>Mini-batch SGD</strong></td><td>一小批（如 32/64）</td><td><strong>折中，实际最常用</strong>；噪声有助泛化</td></tr>
+</table>
+
+<h3>5.2 反向传播（Backpropagation）详解</h3>
+<p>反向传播是<strong>计算参数梯度</strong>的算法——有了梯度，优化器才能更新参数。它用<strong>链式法则</strong>从输出层向输入层<strong>反向</strong>传播误差，一次遍历求出所有参数的梯度。</p>
+
+<h4>① 为什么不能「正向」算梯度</h4>
+<p>假设网络 $x \to L_1 \to L_2 \to L_3 \to Loss$，参数为 $w_1,w_2,w_3$。正向求 $\frac{\partial L}{\partial w_1}$、$\frac{\partial L}{\partial w_2}$、$\frac{\partial L}{\partial w_3}$ 都要从参数位置一路算到输出端；若有 100 万个参数，就要 100 万次前向，计算量是「<strong>参数数 × 单次网络计算量</strong>」，不可行。反向传播沿反向一次遍历就求完所有梯度，复杂度接近<strong>一次前向</strong>。</p>
+
+<h4>② 计算图与链式法则</h4>
+<p><strong>计算图</strong>把计算过程画成「节点 + 边」：前向是<strong>从左到右</strong>算输出，反向是<strong>从右到左</strong>传导数。核心是<strong>链式法则</strong>：$\dfrac{\partial L}{\partial x}=\dfrac{\partial L}{\partial y}\cdot\dfrac{\partial y}{\partial x}$，即「<strong>上游梯度 × 局部导数</strong>」逐层回传。</p>
+<p><strong>两种节点的反向规则</strong>：</p>
+<ul>
+  <li><strong>加法节点</strong> $y=x_1+x_2$：$\frac{\partial y}{\partial x_1}=\frac{\partial y}{\partial x_2}=1$ → 上游梯度<strong>原样</strong>传给两个输入。</li>
+  <li><strong>乘法节点</strong> $y=x_1\cdot x_2$：$\frac{\partial y}{\partial x_1}=x_2,\ \frac{\partial y}{\partial x_2}=x_1$ → 上游梯度<strong>乘以「翻转后的另一个输入」</strong>。</li>
+</ul>
+
+<h4>③ 激活函数与层的反向（局部导数速查）</h4>
+<table>
+  <tr><th>节点</th><th>前向</th><th>反向（局部导数）</th></tr>
+  <tr><td>ReLU</td><td>$y=\max(0,x)$</td><td>$x&gt;0$ 传 1，$x\le 0$ 传 0</td></tr>
+  <tr><td>Sigmoid</td><td>$y=\sigma(x)$</td><td>$y(1-y)$</td></tr>
+  <tr><td>Tanh</td><td>$y=\tanh(x)$</td><td>$1-y^2$</td></tr>
+  <tr><td>全连接层</td><td>$y=Wx+b$</td><td>$\frac{\partial L}{\partial x}=W^\top\frac{\partial L}{\partial y}$；$\frac{\partial L}{\partial W}=\frac{\partial L}{\partial y}\,x^\top$</td></tr>
+</table>
+
+<h4>④ Softmax-with-Loss：一个漂亮的结果</h4>
+<p>输出层常用「Softmax + 交叉熵」组合（Softmax-with-Loss 层）。这个组合反向传播的梯度化简为极简形式：</p>
+$$\frac{\partial L}{\partial z}=y - t$$
+<p>即「<strong>softmax 输出 − one-hot 标签</strong>」。这正是分类问题梯度如此简洁、训练高效的根本原因（也是 3.3 里「为什么分类用交叉熵」的数学印证）。</p>
+
+<h4>⑤ PyTorch 里的反向传播</h4>
+<ul>
+  <li>PyTorch 用<strong>自动微分</strong>（<code>torch.autograd</code>）自动构建计算图，无需手写反向。</li>
+  <li><code>requires_grad=True</code> 的张量被追踪；调用 <code>loss.backward()</code> 自动求所有梯度。</li>
+  <li>叶子节点梯度会<strong>累积</strong>，每步需 <code>optimizer.zero_grad()</code> 清零。</li>
+</ul>
+<blockquote><strong>一句话总结</strong>：前向算输出、反向传梯度；梯度 = 上游梯度 × 局部导数（链式法则），逐层回传并复用中间结果，一次反向求出全部参数梯度。</blockquote>
+
+<h3>5.3 常见优化器（逐个展开）</h3>
+<p>演进主线：SGD 震荡 → 加<strong>动量</strong>（Momentum）；SGD 对所有参数用同一学习率不合理 → <strong>自适应</strong>（AdaGrad）；AdaGrad 学习率衰减过快 → 用<strong>指数移动平均</strong>（RMSprop）；动量 + 自适应合体 → <strong>Adam</strong>。</p>
+
+<h4>① SGD（随机梯度下降）</h4>
+$$w_{t+1} = w_t - \eta\, g_t$$
+<ul>
+  <li><strong>核心</strong>：直接沿负梯度走，最简单。</li>
+  <li><strong>缺点</strong>：收敛慢；在「峡谷」地形（某一维梯度大、另一维小）来回震荡；对所有参数用<strong>同一个学习率</strong>，无法自适应。</li>
+</ul>
+
+<h4>② Momentum（动量法）</h4>
+$$v_t = \beta v_{t-1} + \eta g_t,\qquad w_{t+1} = w_t - v_t$$
+<ul>
+  <li><strong>核心</strong>：累加历史梯度形成「速度/惯性」$v_t$，当前梯度只是「加速度」。$\beta\approx0.9$。</li>
+  <li><strong>优点</strong>：加速收敛、抑制震荡、更容易<strong>冲出局部极小点和鞍点</strong>。</li>
+</ul>
+
+<h4>③ AdaGrad（自适应梯度）</h4>
+$$G_t = G_{t-1} + g_t^2,\qquad w_{t+1} = w_t - \frac{\eta}{\sqrt{G_t}+\epsilon}\, g_t$$
+<ul>
+  <li><strong>核心</strong>：对每个参数<strong>累加梯度平方</strong> $G_t$，用它缩放学习率——更新频繁的参数学习率变小、更新稀疏的参数学习率保持较大，实现<strong>逐参数自适应</strong>。</li>
+  <li><strong>优点</strong>：适合稀疏特征（如 NLP 里出现频率差异大的词）。</li>
+  <li><strong>致命缺点</strong>：$G_t$ 单调递增 → 学习率<strong>单调递减到 0</strong>，后期几乎不再更新，训练提前停止。</li>
+</ul>
+
+<h4>④ RMSprop</h4>
+$$G_t = \rho G_{t-1} + (1-\rho)\, g_t^2,\qquad w_{t+1} = w_t - \frac{\eta}{\sqrt{G_t}+\epsilon}\, g_t$$
+<ul>
+  <li><strong>核心</strong>：把 AdaGrad 的「累加」改成<strong>指数移动平均（EMA）</strong>，让旧的平方梯度逐渐被遗忘，$\rho\approx0.9$。</li>
+  <li><strong>作用</strong>：<strong>解决 AdaGrad 学习率衰减过快</strong>的问题，既保留自适应，又不会过早停止。</li>
+</ul>
+
+<h4>⑤ Adam（自适应矩估计）</h4>
+$$m_t = \beta_1 m_{t-1} + (1-\beta_1)\, g_t$$
+$$v_t = \beta_2 v_{t-1} + (1-\beta_2)\, g_t^2$$
+$$\hat m_t = \frac{m_t}{1-\beta_1^t},\qquad \hat v_t = \frac{v_t}{1-\beta_2^t}$$
+$$w_{t+1} = w_t - \eta\, \frac{\hat m_t}{\sqrt{\hat v_t}+\epsilon}$$
+<ul>
+  <li><strong>核心</strong>：<strong>Momentum + RMSprop 的合体</strong>——$m_t$ 是梯度的一阶矩（动量），$v_t$ 是二阶矩（自适应缩放），再对两者做<strong>偏差修正</strong>（除以 $1-\beta^t$，修正冷启动时矩估计偏小的问题）。</li>
+  <li><strong>默认超参</strong>：$\beta_1=0.9,\ \beta_2=0.999,\ \epsilon=10^{-8}$。</li>
+  <li><strong>优点</strong>：收敛快、对学习率等超参<strong>不敏感</strong>、鲁棒，是<strong>默认首选</strong>。</li>
+  <li><strong>缺点</strong>：有时泛化不如「带动量的 SGD」（Adam 可能停在尖锐的极小点）；极少数场景需回退到 SGD+Momentum。</li>
+</ul>
+
+<h3>5.4 学习率衰减（Learning Rate Scheduling）</h3>
+<p>训练后期若学习率不变，会在最优点附近来回震荡、难以精细收敛，所以让学习率<strong>随训练逐步下降</strong>。PyTorch 用 <code>torch.optim.lr_scheduler</code> 实现：</p>
+<table>
+  <tr><th>调度器</th><th>参数</th><th>行为</th></tr>
+  <tr><td><code>StepLR</code></td><td><code>step_size, gamma</code></td><td>每隔 <code>step_size</code> 个 epoch，$\text{lr}\leftarrow \text{lr}\times\gamma$</td></tr>
+  <tr><td><code>MultiStepLR</code></td><td><code>milestones, gamma</code></td><td>在指定 epoch（如 <code>[10,50,200]</code>）衰减</td></tr>
+  <tr><td><code>ExponentialLR</code></td><td><code>gamma</code></td><td>每个 epoch 都乘 $\gamma$（指数衰减）</td></tr>
+  <tr><td><code>CosineAnnealingLR</code></td><td><code>T_max</code></td><td>学习率按余弦曲线退火（现代大模型常用）</td></tr>
+</table>
+
+<h3>5.5 优化器对比速查 + 记忆主线</h3>
+<table>
+  <tr><th>优化器</th><th>解决上一代什么问题</th><th>主要缺点</th></tr>
+  <tr><td>SGD</td><td>—（基础）</td><td>震荡、收敛慢、单一学习率</td></tr>
+  <tr><td>Momentum</td><td>SGD 震荡、慢</td><td>仍需调学习率</td></tr>
+  <tr><td>AdaGrad</td><td>SGD 单一学习率</td><td>学习率衰减到 0</td></tr>
+  <tr><td>RMSprop</td><td>AdaGrad 衰减过快</td><td>无动量</td></tr>
+  <tr><td><strong>Adam</strong></td><td>集动量+自适应于一体</td><td>泛化偶尔不如 SGD+M</td></tr>
+</table>
+<blockquote><strong>记忆主线</strong>：<code>震荡 → Momentum</code>（加惯性）→ <code>单一学习率 → AdaGrad</code>（逐参数自适应）→ <code>衰减过快 → RMSprop</code>（EMA 替代累加）→ <code>两者合体 → Adam</code>（一阶矩+二阶矩+偏差修正）。<strong>实践默认用 Adam，追求极致泛化可试 SGD+Momentum。</strong></blockquote>
+
+<!-- ============ 6 ============ -->
+<h2 id="s6">6. 卷积神经网络（CNN）</h2>
+
+<h3>6.1 为什么需要 CNN</h3>
+<p>图像是「高 × 宽 × 通道」的三维结构。若直接用全连接层处理：</p>
+<ul>
+  <li><strong>参数量爆炸</strong>：一张 $224\times224\times3$ 图像展平成 150528 维，连一层 1000 个神经元就要 1.5 亿参数。</li>
+  <li><strong>丢失空间结构</strong>：展平后相邻像素的空间关系（局部相关性）被破坏。</li>
+</ul>
+<p>CNN 用「<strong>局部连接 + 权值共享</strong>」解决：每个神经元只看一个小局部，同一个卷积核在全图滑动复用参数。</p>
+
+<h3>6.2 卷积层（Conv2d）</h3>
+<div style="max-width:560px;margin:14px auto"><svg viewBox="0 0 540 250" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:540px;display:block;background:#fff;border:1px solid #e5e8ee;border-radius:10px">
+  <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#8a94a6"/></marker></defs>
+  <text x="270.0" y="20" font-size="13" font-weight="700" fill="#111827" text-anchor="middle" font-family="Arial">卷积操作：核在输入上滑动</text>
+  <line x1="30" y1="50" x2="200" y2="50" stroke="#cbd5e1" stroke-width="1"/>
+  <line x1="30" y1="84" x2="200" y2="84" stroke="#cbd5e1" stroke-width="1"/>
+  <line x1="30" y1="118" x2="200" y2="118" stroke="#cbd5e1" stroke-width="1"/>
+  <line x1="30" y1="152" x2="200" y2="152" stroke="#cbd5e1" stroke-width="1"/>
+  <line x1="30" y1="186" x2="200" y2="186" stroke="#cbd5e1" stroke-width="1"/>
+  <line x1="30" y1="220" x2="200" y2="220" stroke="#cbd5e1" stroke-width="1"/>
+  <line x1="30" y1="50" x2="30" y2="220" stroke="#cbd5e1" stroke-width="1"/>
+  <line x1="64" y1="50" x2="64" y2="220" stroke="#cbd5e1" stroke-width="1"/>
+  <line x1="98" y1="50" x2="98" y2="220" stroke="#cbd5e1" stroke-width="1"/>
+  <line x1="132" y1="50" x2="132" y2="220" stroke="#cbd5e1" stroke-width="1"/>
+  <line x1="166" y1="50" x2="166" y2="220" stroke="#cbd5e1" stroke-width="1"/>
+  <line x1="200" y1="50" x2="200" y2="220" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="47.0" y="71.5" font-size="11" fill="#4b5563" text-anchor="middle" font-family="Arial">1</text>
+  <text x="81.0" y="71.5" font-size="11" fill="#4b5563" text-anchor="middle" font-family="Arial">2</text>
+  <text x="115.0" y="71.5" font-size="11" fill="#4b5563" text-anchor="middle" font-family="Arial">3</text>
+  <text x="149.0" y="71.5" font-size="11" fill="#4b5563" text-anchor="middle" font-family="Arial">4</text>
+  <text x="183.0" y="71.5" font-size="11" fill="#4b5563" text-anchor="middle" font-family="Arial">5</text>
+  <text x="47.0" y="105.5" font-size="11" fill="#4b5563" text-anchor="middle" font-family="Arial">6</text>
+  <text x="81.0" y="105.5" font-size="11" fill="#4b5563" text-anchor="middle" font-family="Arial">7</text>
+  <text x="115.0" y="105.5" font-size="11" fill="#4b5563" text-anchor="middle" font-family="Arial">8</text>
+  <text x="149.0" y="105.5" font-size="11" fill="#4b5563" text-anchor="middle" font-family="Arial">9</text>
+  <text x="183.0" y="105.5" font-size="11" fill="#4b5563" text-anchor="middle" font-family="Arial">10</text>
+  <text x="47.0" y="139.5" font-size="11" fill="#4b5563" text-anchor="middle" font-family="Arial">11</text>
+  <text x="81.0" y="139.5" font-size="11" fill="#4b5563" text-anchor="middle" font-family="Arial">12</text>
+  <text x="115.0" y="139.5" font-size="11" fill="#4b5563" text-anchor="middle" font-family="Arial">13</text>
+  <text x="149.0" y="139.5" font-size="11" fill="#4b5563" text-anchor="middle" font-family="Arial">14</text>
+  <text x="183.0" y="139.5" font-size="11" fill="#4b5563" text-anchor="middle" font-family="Arial">15</text>
+  <text x="47.0" y="173.5" font-size="11" fill="#4b5563" text-anchor="middle" font-family="Arial">16</text>
+  <text x="81.0" y="173.5" font-size="11" fill="#4b5563" text-anchor="middle" font-family="Arial">17</text>
+  <text x="115.0" y="173.5" font-size="11" fill="#4b5563" text-anchor="middle" font-family="Arial">18</text>
+  <text x="149.0" y="173.5" font-size="11" fill="#4b5563" text-anchor="middle" font-family="Arial">19</text>
+  <text x="183.0" y="173.5" font-size="11" fill="#4b5563" text-anchor="middle" font-family="Arial">20</text>
+  <text x="47.0" y="207.5" font-size="11" fill="#4b5563" text-anchor="middle" font-family="Arial">21</text>
+  <text x="81.0" y="207.5" font-size="11" fill="#4b5563" text-anchor="middle" font-family="Arial">22</text>
+  <text x="115.0" y="207.5" font-size="11" fill="#4b5563" text-anchor="middle" font-family="Arial">23</text>
+  <text x="149.0" y="207.5" font-size="11" fill="#4b5563" text-anchor="middle" font-family="Arial">24</text>
+  <text x="183.0" y="207.5" font-size="11" fill="#4b5563" text-anchor="middle" font-family="Arial">25</text>
+  <text x="115" y="230" font-size="11" fill="#4b5563" text-anchor="middle" font-family="Arial">输入 5×5</text>
+  <line x1="225" y1="70" x2="309" y2="70" stroke="#3b5bdb" stroke-width="1"/>
+  <line x1="225" y1="98" x2="309" y2="98" stroke="#3b5bdb" stroke-width="1"/>
+  <line x1="225" y1="126" x2="309" y2="126" stroke="#3b5bdb" stroke-width="1"/>
+  <line x1="225" y1="154" x2="309" y2="154" stroke="#3b5bdb" stroke-width="1"/>
+  <line x1="225" y1="70" x2="225" y2="154" stroke="#3b5bdb" stroke-width="1"/>
+  <line x1="253" y1="70" x2="253" y2="154" stroke="#3b5bdb" stroke-width="1"/>
+  <line x1="281" y1="70" x2="281" y2="154" stroke="#3b5bdb" stroke-width="1"/>
+  <line x1="309" y1="70" x2="309" y2="154" stroke="#3b5bdb" stroke-width="1"/>
+  <text x="239" y="88" font-size="12" fill="#3b5bdb" text-anchor="middle" font-family="Arial">1</text>
+  <text x="267" y="88" font-size="12" fill="#3b5bdb" text-anchor="middle" font-family="Arial">0</text>
+  <text x="295" y="88" font-size="12" fill="#3b5bdb" text-anchor="middle" font-family="Arial">1</text>
+  <text x="239" y="116" font-size="12" fill="#3b5bdb" text-anchor="middle" font-family="Arial">0</text>
+  <text x="267" y="116" font-size="12" fill="#3b5bdb" text-anchor="middle" font-family="Arial">1</text>
+  <text x="295" y="116" font-size="12" fill="#3b5bdb" text-anchor="middle" font-family="Arial">0</text>
+  <text x="239" y="144" font-size="12" fill="#3b5bdb" text-anchor="middle" font-family="Arial">1</text>
+  <text x="267" y="144" font-size="12" fill="#3b5bdb" text-anchor="middle" font-family="Arial">0</text>
+  <text x="295" y="144" font-size="12" fill="#3b5bdb" text-anchor="middle" font-family="Arial">1</text>
+  <text x="267" y="182" font-size="11" fill="#3b5bdb" text-anchor="middle" font-family="Arial">卷积核 3×3</text>
+  <line x1="370" y1="70" x2="472" y2="70" stroke="#cbd5e1" stroke-width="1"/>
+  <line x1="370" y1="104" x2="472" y2="104" stroke="#cbd5e1" stroke-width="1"/>
+  <line x1="370" y1="138" x2="472" y2="138" stroke="#cbd5e1" stroke-width="1"/>
+  <line x1="370" y1="172" x2="472" y2="172" stroke="#cbd5e1" stroke-width="1"/>
+  <line x1="370" y1="70" x2="370" y2="172" stroke="#cbd5e1" stroke-width="1"/>
+  <line x1="404" y1="70" x2="404" y2="172" stroke="#cbd5e1" stroke-width="1"/>
+  <line x1="438" y1="70" x2="438" y2="172" stroke="#cbd5e1" stroke-width="1"/>
+  <line x1="472" y1="70" x2="472" y2="172" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="387.0" y="92.0" font-size="12" fill="#059669" text-anchor="middle" font-family="Arial">4</text>
+  <text x="421.0" y="92.0" font-size="12" fill="#059669" text-anchor="middle" font-family="Arial">3</text>
+  <text x="455.0" y="92.0" font-size="12" fill="#059669" text-anchor="middle" font-family="Arial">4</text>
+  <text x="387.0" y="126.0" font-size="12" fill="#059669" text-anchor="middle" font-family="Arial">2</text>
+  <text x="421.0" y="126.0" font-size="12" fill="#059669" text-anchor="middle" font-family="Arial">4</text>
+  <text x="455.0" y="126.0" font-size="12" fill="#059669" text-anchor="middle" font-family="Arial">3</text>
+  <text x="387.0" y="160.0" font-size="12" fill="#059669" text-anchor="middle" font-family="Arial">2</text>
+  <text x="421.0" y="160.0" font-size="12" fill="#059669" text-anchor="middle" font-family="Arial">3</text>
+  <text x="455.0" y="160.0" font-size="12" fill="#059669" text-anchor="middle" font-family="Arial">4</text>
+  <text x="421" y="182" font-size="11" fill="#059669" text-anchor="middle" font-family="Arial">特征图 3×3</text>
+  <line x1="200" y1="120" x2="225" y2="120" stroke="#8a94a6" stroke-width="1.6" marker-end="url(#arr)"/>
+  <line x1="309" y1="120" x2="370" y2="120" stroke="#8a94a6" stroke-width="1.6" marker-end="url(#arr)"/>
+  <text x="465" y="60" font-size="10" fill="#6b7280" text-anchor="middle" font-family="Arial">滑动逐元素乘加</text>
+</svg></div>
+<ul>
+  <li><strong>卷积核（Kernel）</strong>：一个小权重矩阵，在输入上<strong>滑动</strong>做「逐元素乘加」，输出<strong>特征图（Feature Map）</strong>。</li>
+  <li><strong>权值共享</strong>：同一卷积核扫遍全图，参数量只与核大小有关，与图像大小无关。</li>
+  <li><strong>局部感受野</strong>：每个输出只依赖输入的局部区域，天然适合提取边缘、纹理等局部特征。</li>
+  <li><strong>关键参数</strong>：<code>in_channels</code>（输入通道）、<code>out_channels</code>（卷积核个数=输出通道）、<code>kernel_size</code>、<code>stride</code>（步幅）、<code>padding</code>（填充）。</li>
+</ul>
+<p><strong>输出尺寸公式</strong>：$\text{out}=\dfrac{n+2p-k}{s}+1$（$n$ 输入尺寸，$k$ 核，$p$ 填充，$s$ 步幅）。</p>
+
+<h3>6.3 池化层（Pooling）</h3>
+<div style="max-width:420px;margin:14px auto"><svg viewBox="0 0 440 220" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:440px;display:block;background:#fff;border:1px solid #e5e8ee;border-radius:10px">
+  <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#8a94a6"/></marker></defs>
+  <text x="220.0" y="20" font-size="13" font-weight="700" fill="#111827" text-anchor="middle" font-family="Arial">最大池化（Max Pooling 2×2）</text>
+  <line x1="30" y1="40" x2="182" y2="40" stroke="#cbd5e1" stroke-width="1"/>
+  <line x1="30" y1="78" x2="182" y2="78" stroke="#cbd5e1" stroke-width="1"/>
+  <line x1="30" y1="116" x2="182" y2="116" stroke="#cbd5e1" stroke-width="1"/>
+  <line x1="30" y1="154" x2="182" y2="154" stroke="#cbd5e1" stroke-width="1"/>
+  <line x1="30" y1="192" x2="182" y2="192" stroke="#cbd5e1" stroke-width="1"/>
+  <line x1="30" y1="40" x2="30" y2="192" stroke="#cbd5e1" stroke-width="1"/>
+  <line x1="68" y1="40" x2="68" y2="192" stroke="#cbd5e1" stroke-width="1"/>
+  <line x1="106" y1="40" x2="106" y2="192" stroke="#cbd5e1" stroke-width="1"/>
+  <line x1="144" y1="40" x2="144" y2="192" stroke="#cbd5e1" stroke-width="1"/>
+  <line x1="182" y1="40" x2="182" y2="192" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="49.0" y="64.0" font-size="12" fill="#4b5563" text-anchor="middle" font-family="Arial">1</text>
+  <text x="87.0" y="64.0" font-size="12" fill="#4b5563" text-anchor="middle" font-family="Arial">3</text>
+  <text x="125.0" y="64.0" font-size="12" fill="#4b5563" text-anchor="middle" font-family="Arial">2</text>
+  <text x="163.0" y="64.0" font-size="12" fill="#4b5563" text-anchor="middle" font-family="Arial">4</text>
+  <text x="49.0" y="102.0" font-size="12" fill="#4b5563" text-anchor="middle" font-family="Arial">5</text>
+  <text x="87.0" y="102.0" font-size="12" fill="#4b5563" text-anchor="middle" font-family="Arial">6</text>
+  <text x="125.0" y="102.0" font-size="12" fill="#4b5563" text-anchor="middle" font-family="Arial">8</text>
+  <text x="163.0" y="102.0" font-size="12" fill="#4b5563" text-anchor="middle" font-family="Arial">7</text>
+  <text x="49.0" y="140.0" font-size="12" fill="#4b5563" text-anchor="middle" font-family="Arial">3</text>
+  <text x="87.0" y="140.0" font-size="12" fill="#4b5563" text-anchor="middle" font-family="Arial">2</text>
+  <text x="125.0" y="140.0" font-size="12" fill="#4b5563" text-anchor="middle" font-family="Arial">1</text>
+  <text x="163.0" y="140.0" font-size="12" fill="#4b5563" text-anchor="middle" font-family="Arial">0</text>
+  <text x="49.0" y="178.0" font-size="12" fill="#4b5563" text-anchor="middle" font-family="Arial">9</text>
+  <text x="87.0" y="178.0" font-size="12" fill="#4b5563" text-anchor="middle" font-family="Arial">4</text>
+  <text x="125.0" y="178.0" font-size="12" fill="#4b5563" text-anchor="middle" font-family="Arial">6</text>
+  <text x="163.0" y="178.0" font-size="12" fill="#4b5563" text-anchor="middle" font-family="Arial">2</text>
+  <text x="106" y="206" font-size="11" fill="#4b5563" text-anchor="middle" font-family="Arial">输入 4×4</text>
+  <rect x="30" y="40" width="76" height="76" fill="none" stroke="#3b5bdb" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <rect x="106" y="40" width="76" height="76" fill="none" stroke="#3b5bdb" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <rect x="30" y="116" width="76" height="76" fill="none" stroke="#3b5bdb" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <rect x="106" y="116" width="76" height="76" fill="none" stroke="#3b5bdb" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <line x1="260" y1="78" x2="352" y2="78" stroke="#cbd5e1" stroke-width="1"/>
+  <line x1="260" y1="124" x2="352" y2="124" stroke="#cbd5e1" stroke-width="1"/>
+  <line x1="260" y1="170" x2="352" y2="170" stroke="#cbd5e1" stroke-width="1"/>
+  <line x1="260" y1="78" x2="260" y2="170" stroke="#cbd5e1" stroke-width="1"/>
+  <line x1="306" y1="78" x2="306" y2="170" stroke="#cbd5e1" stroke-width="1"/>
+  <line x1="352" y1="78" x2="352" y2="170" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="283.0" y="107.0" font-size="14" fill="#059669" text-anchor="middle" font-family="Arial">6</text>
+  <text x="329.0" y="107.0" font-size="14" fill="#059669" text-anchor="middle" font-family="Arial">8</text>
+  <text x="283.0" y="153.0" font-size="14" fill="#059669" text-anchor="middle" font-family="Arial">9</text>
+  <text x="329.0" y="153.0" font-size="14" fill="#059669" text-anchor="middle" font-family="Arial">6</text>
+  <text x="306" y="184" font-size="11" fill="#059669" text-anchor="middle" font-family="Arial">输出 2×2（取最大）</text>
+  <line x1="190" y1="100" x2="260" y2="100" stroke="#8a94a6" stroke-width="1.6" marker-end="url(#arr)"/>
+</svg></div>
+<ul>
+  <li><strong>作用</strong>：下采样、降维，减少计算量，带来<strong>平移不变性</strong>（小幅平移不影响结果）。</li>
+  <li><strong>MaxPool</strong>：取局部最大值，保留最显著特征，<strong>最常用</strong>。</li>
+  <li><strong>AvgPool</strong>：取局部平均。</li>
+</ul>
+
+<h3>6.4 典型 CNN 结构</h3>
+<div style="max-width:560px;margin:14px auto"><svg viewBox="0 0 620 210" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:620px;display:block;background:#fff;border:1px solid #e5e8ee;border-radius:10px">
+  <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#8a94a6"/></marker></defs>
+  <text x="310.0" y="20" font-size="13" font-weight="700" fill="#111827" text-anchor="middle" font-family="Arial">典型 CNN 结构</text>
+  <rect x="16" y="80" width="74" height="64" rx="8" fill="#f3f4f6" stroke="#9ca3af" stroke-width="1.5"/>
+  <text x="53.0" y="111.0" font-size="11.5" font-weight="600" fill="#4b5563" text-anchor="middle" font-family="Arial">输入图</text>
+  <text x="53.0" y="125.0" font-size="9" fill="#4b5563" text-anchor="middle" font-family="Arial">224×224×3</text>
+  <rect x="106" y="80" width="74" height="64" rx="8" fill="#eef2fd" stroke="#3b5bdb" stroke-width="1.5"/>
+  <text x="143.0" y="111.0" font-size="11.5" font-weight="600" fill="#3730a3" text-anchor="middle" font-family="Arial">卷积+ReLU</text>
+  <text x="143.0" y="125.0" font-size="9" fill="#3730a3" text-anchor="middle" font-family="Arial">提取特征</text>
+  <rect x="196" y="80" width="74" height="64" rx="8" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.5"/>
+  <text x="233.0" y="111.0" font-size="11.5" font-weight="600" fill="#6d28d9" text-anchor="middle" font-family="Arial">池化</text>
+  <text x="233.0" y="125.0" font-size="9" fill="#6d28d9" text-anchor="middle" font-family="Arial">下采样</text>
+  <rect x="286" y="80" width="74" height="64" rx="8" fill="#eef2fd" stroke="#3b5bdb" stroke-width="1.5"/>
+  <text x="323.0" y="111.0" font-size="11.5" font-weight="600" fill="#3730a3" text-anchor="middle" font-family="Arial">卷积+ReLU</text>
+  <text x="323.0" y="125.0" font-size="9" fill="#3730a3" text-anchor="middle" font-family="Arial">更深特征</text>
+  <rect x="376" y="80" width="74" height="64" rx="8" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.5"/>
+  <text x="413.0" y="111.0" font-size="11.5" font-weight="600" fill="#6d28d9" text-anchor="middle" font-family="Arial">池化</text>
+  <text x="413.0" y="125.0" font-size="9" fill="#6d28d9" text-anchor="middle" font-family="Arial">下采样</text>
+  <rect x="466" y="80" width="74" height="64" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+  <text x="503.0" y="111.0" font-size="11.5" font-weight="600" fill="#047857" text-anchor="middle" font-family="Arial">全连接</text>
+  <text x="503.0" y="125.0" font-size="9" fill="#047857" text-anchor="middle" font-family="Arial">分类/回归</text>
+  <rect x="556" y="80" width="56" height="64" rx="8" fill="#fff7ed" stroke="#ea580c" stroke-width="1.5"/>
+  <text x="584.0" y="111.0" font-size="11.5" font-weight="600" fill="#c2410c" text-anchor="middle" font-family="Arial">输出</text>
+  <text x="584.0" y="125.0" font-size="9" fill="#c2410c" text-anchor="middle" font-family="Arial">类别/数值</text>
+  <line x1="90" y1="112" x2="106" y2="112" stroke="#8a94a6" stroke-width="1.6" marker-end="url(#arr)"/>
+  <line x1="180" y1="112" x2="196" y2="112" stroke="#8a94a6" stroke-width="1.6" marker-end="url(#arr)"/>
+  <line x1="270" y1="112" x2="286" y2="112" stroke="#8a94a6" stroke-width="1.6" marker-end="url(#arr)"/>
+  <line x1="360" y1="112" x2="376" y2="112" stroke="#8a94a6" stroke-width="1.6" marker-end="url(#arr)"/>
+  <line x1="450" y1="112" x2="466" y2="112" stroke="#8a94a6" stroke-width="1.6" marker-end="url(#arr)"/>
+  <line x1="540" y1="112" x2="556" y2="112" stroke="#8a94a6" stroke-width="1.6" marker-end="url(#arr)"/>
+  <text x="310.0" y="180" font-size="10.5" fill="#6b7280" text-anchor="middle" font-family="Arial">前段：卷积+池化 反复提取特征 → 后段：展平 + 全连接 分类</text>
+</svg></div>
+<p>经典流程：<strong>卷积 → 激活(ReLU) → 池化 → …（重复多次）→ 展平 → 全连接 → 输出</strong>。前段卷积池化负责<strong>提取特征</strong>，后段全连接负责<strong>分类/回归</strong>。</p>
+
+<h3>6.5 经典网络</h3>
+<table>
+  <tr><th>网络</th><th>年份</th><th>核心贡献</th></tr>
+  <tr><td>AlexNet</td><td>2012</td><td>首个深层 CNN 夺冠 ImageNet；ReLU + Dropout + GPU</td></tr>
+  <tr><td>VGG</td><td>2014</td><td>只用 3×3 小卷积核堆叠，大幅加深</td></tr>
+  <tr><td>GoogLeNet/Inception</td><td>2014</td><td>Inception 模块多尺度卷积，减少参数</td></tr>
+  <tr><td>ResNet</td><td>2015</td><td><strong>残差连接</strong>解决深层梯度消失，可堆上百层</td></tr>
+</table>
+
+<h3>6.6 ResNet 与残差连接（重点）</h3>
+<div style="max-width:420px;margin:14px auto"><svg viewBox="0 0 460 280" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:460px;display:block;background:#fff;border:1px solid #e5e8ee;border-radius:10px">
+  <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#8a94a6"/></marker></defs>
+  <text x="230.0" y="20" font-size="13" font-weight="700" fill="#111827" text-anchor="middle" font-family="Arial">ResNet 残差块</text>
+  <rect x="150" y="40" width="160" height="40" rx="8" fill="#eef2fd" stroke="#3b5bdb" stroke-width="1.5"/>
+  <text x="230.0" y="59.0" font-size="12" font-weight="600" fill="#3730a3" text-anchor="middle" font-family="Arial">卷积层</text>
+  <rect x="150" y="88" width="160" height="34" rx="8" fill="#f3f4f6" stroke="#9ca3af" stroke-width="1.5"/>
+  <text x="230.0" y="104.0" font-size="12" font-weight="600" fill="#4b5563" text-anchor="middle" font-family="Arial">ReLU</text>
+  <rect x="150" y="130" width="160" height="40" rx="8" fill="#eef2fd" stroke="#3b5bdb" stroke-width="1.5"/>
+  <text x="230.0" y="149.0" font-size="12" font-weight="600" fill="#3730a3" text-anchor="middle" font-family="Arial">卷积层</text>
+  <circle cx="230" cy="194" r="16" fill="#fff7ed" stroke="#ea580c" stroke-width="1.5"/>
+  <text x="230" y="198" font-size="14" fill="#c2410c" text-anchor="middle" font-family="Arial">⊕</text>
+  <rect x="150" y="210" width="160" height="34" rx="8" fill="#f3f4f6" stroke="#9ca3af" stroke-width="1.5"/>
+  <text x="230.0" y="226.0" font-size="12" font-weight="600" fill="#4b5563" text-anchor="middle" font-family="Arial">ReLU</text>
+  <line x1="230" y1="80" x2="230" y2="88" stroke="#8a94a6" stroke-width="1.6" marker-end="url(#arr)"/>
+  <line x1="230" y1="122" x2="230" y2="130" stroke="#8a94a6" stroke-width="1.6" marker-end="url(#arr)"/>
+  <line x1="230" y1="170" x2="230" y2="208" stroke="#8a94a6" stroke-width="1.6" marker-end="url(#arr)"/>
+  <line x1="230" y1="242" x2="230" y2="244" stroke="#8a94a6" stroke-width="1.6" marker-end="url(#arr)"/>
+  <path d="M 130 60 L 100 60 L 100 226 L 214 226" fill="none" stroke="#059669" stroke-width="2" marker-end="url(#arr)"/>
+  <text x="94" y="120" font-size="11" fill="#059669" text-anchor="middle" font-family="Arial" transform="rotate(-90 94 120)">恒等映射 x</text>
+  <text x="230" y="30" font-size="10" fill="#4b5563" text-anchor="middle" font-family="Arial">输入 x</text>
+  <text x="230" y="266" font-size="10" fill="#4b5563" text-anchor="middle" font-family="Arial">输出 = F(x) + x</text>
+</svg></div>
+<p>深层网络训练困难（梯度消失、<strong>退化</strong>：层数加深但精度反而下降）。ResNet 引入<strong>残差连接（跳跃连接）</strong>：</p>
+$$\text{输出}=\mathcal{F}(x)+x$$
+<ul>
+  <li>网络不再直接学目标映射，而是学<strong>残差</strong> $\mathcal{F}(x)$（目标与输入的差）。</li>
+  <li>恒等映射 $x$ 提供了一条<strong>梯度的「高速公路」</strong>，缓解梯度消失，让上百层的网络也能训练。</li>
+  <li>这个思想后来被 Transformer 的「残差连接 + LayerNorm」<strong>直接继承</strong>（见 12.8）。</li>
+</ul>
+
+<!-- ============ 7 ============ -->
+<h2 id="s7">7. 词向量（Word2Vec，NLP 入口）</h2>
+<blockquote>RNN 的输入是「词向量」，所以先补这一块。</blockquote>
+<ul>
+  <li><strong>One-hot</strong>：词表大小的稀疏向量，该词位置为 1；<strong>缺陷</strong>：无法表达语义相似度（任意两个词都正交）。</li>
+  <li><strong>Word2Vec</strong>：基于「<strong>分布假设</strong>——词义由上下文决定」，把词映射为<strong>稠密、低维、语义化</strong>的向量，语义相近的词在空间中距离近。</li>
+  <li><strong>两种结构</strong>：
+    <ul>
+      <li><strong>CBOW</strong>：用上下文词预测中心词（多个输入取平均）</li>
+      <li><strong>Skip-gram</strong>：用中心词预测上下文词</li>
+    </ul>
+  </li>
+  <li><strong>本质</strong>：一个简单的浅层网络，训练完后其<strong>词向量矩阵</strong>（每行一个词）即所求。</li>
+  <li><strong>局限</strong>：Word2Vec 是<strong>静态词向量</strong>，一个词只有固定一个向量，无法区分多义词（如「苹果」= 水果/公司），这推动了<strong>上下文相关词表示</strong>（ELMo、BERT）的诞生。</li>
+</ul>
+
+<!-- ============ 7 ============ -->
+<h2 id="s8">8. RNN（循环神经网络）</h2>
+<h3>8.1 为什么需要</h3>
+<p>词向量能表达「语义」但<strong>不含顺序信息</strong>。RNN 通过<strong>循环连接的隐藏层</strong>，按时间步逐个读词，用隐藏状态「记忆」上文，从而建模上下文顺序。</p>
+<h3>8.2 结构与工作原理</h3>
+<ul>
+  <li>每个时间步接收「当前词向量 + 上一时刻隐藏状态」，更新出新隐藏状态并传给下一时刻：
+    $$h_t = \tanh(W_h h_{t-1} + W_x x_t + b)$$</li>
+  <li><strong>多层</strong>：堆叠多个 RNN，底层学局部（词组），高层学抽象（主题）。</li>
+  <li><strong>双向 (Bi-RNN)</strong>：正向+反向两个 RNN，同时利用前文和后文，输出拼接，适合序列标注。</li>
+</ul>
+<h3>8.3 核心缺陷：梯度消失/爆炸（必考）</h3>
+<ul>
+  <li>训练用 <strong>BPTT（时间反向传播）</strong>，梯度沿时间步<strong>链式连乘</strong>。</li>
+  <li>若每一步的梯度因子 $&lt;1$ → 连乘后<strong>指数级衰减 → 梯度消失</strong>（早期输入对参数更新几乎无贡献，只能学短期依赖）。</li>
+  <li>若 $&gt;1$ → <strong>指数级增长 → 梯度爆炸</strong>（参数更新不稳定）。</li>
+</ul>
+<blockquote><strong>结论</strong>：RNN 学不了<strong>长期依赖</strong>——这正是催生 LSTM 的直接原因。</blockquote>
+
+<!-- ============ 8 ============ -->
+<h2 id="s9">9. LSTM（长短期记忆网络）</h2>
+<h3>9.1 核心创新：三个「门」+ 记忆单元</h3>
+<p>LSTM 引入<strong>记忆单元 $c_t$</strong>（信息通道，在时间步间直接传递）和三个门（都是 Sigmoid，输出 0~1 的系数）。下文 $[h_{t-1}, x_t]$ 表示把上一时刻隐藏状态与当前输入<strong>拼接</strong>：</p>
+<table>
+  <tr><th>门</th><th>公式</th><th>作用</th></tr>
+  <tr><td><strong>遗忘门</strong> $f_t$</td><td>$f_t=\sigma(W_f[h_{t-1},x_t]+b_f)$</td><td>决定<strong>忘掉多少旧记忆</strong></td></tr>
+  <tr><td><strong>输入门</strong> $i_t$</td><td>$i_t=\sigma(W_i[h_{t-1},x_t]+b_i)$</td><td>决定<strong>存入多少新信息</strong></td></tr>
+  <tr><td>候选记忆 $\tilde c_t$</td><td>$\tilde c_t=\tanh(W_c[h_{t-1},x_t]+b_c)$</td><td>新候选内容</td></tr>
+  <tr><td><strong>输出门</strong> $o_t$</td><td>$o_t=\sigma(W_o[h_{t-1},x_t]+b_o)$</td><td>决定<strong>读出多少信息</strong></td></tr>
+</table>
+<p><strong>记忆单元更新</strong>（核心，$\odot$ 为逐元素相乘）：</p>
+$$c_t = f_t \odot c_{t-1} + i_t \odot \tilde c_t$$
+<p><strong>隐藏状态</strong>：</p>
+$$h_t = o_t \odot \tanh(c_t)$$
+<h3>9.2 为什么能缓解梯度消失（思考题答案）</h3>
+<p>记忆单元更新 $c_t = f_t \odot c_{t-1} + i_t \odot \tilde c_t$ 中，$c_{t-1}$ 的系数是 $f_t$（遗忘门）。梯度沿记忆单元路径连乘的每一项是 $f_t$，其<strong>通常接近 1</strong>（遗忘门「记得多、忘得少」），衰减远慢于 RNN 里隐藏状态的指数衰减。<strong>记忆单元提供了一条稳定的梯度通路</strong>，早期信息能持续影响参数更新。</p>
+<h3>9.3 LSTM vs RNN 对比</h3>
+<table>
+  <tr><th>维度</th><th>RNN</th><th>LSTM</th></tr>
+  <tr><td>状态</td><td>仅隐藏状态 $h_t$</td><td>隐藏状态 $h_t$ + 记忆单元 $c_t$</td></tr>
+  <tr><td>门控</td><td>无</td><td>遗忘门/输入门/输出门</td></tr>
+  <tr><td>长期依赖</td><td>学不了（梯度消失严重）</td><td>能学（记忆单元稳定通路）</td></tr>
+  <tr><td>参数量</td><td>少</td><td>约 RNN 的 4 倍</td></tr>
+  <tr><td>计算速度</td><td>快</td><td>慢</td></tr>
+</table>
+<h3>9.4 LSTM 的残留问题（引出 GRU / Transformer）</h3>
+<ul>
+  <li><strong>难以并行</strong>：时间步强依赖，必须顺序执行</li>
+  <li><strong>参数多、计算贵</strong>：门多，移动端难部署</li>
+  <li><strong>长依赖仍有限</strong>：只是「延缓」梯度消失，非「消除」</li>
+</ul>
+
+<!-- ============ 9 ============ -->
+<h2 id="s10">10. GRU（门控循环单元，简化版 LSTM）</h2>
+<h3>10.1 改进点</h3>
+<ul>
+  <li><strong>取消独立的记忆单元</strong>，只保留隐藏状态（参数更少）</li>
+  <li>只留<strong>两个门</strong>：<strong>更新门 $z_t$</strong> + <strong>重置门 $r_t$</strong></li>
+</ul>
+<h3>10.2 公式</h3>
+<ul>
+  <li><strong>重置门</strong>（控制忘多少旧信息）：
+    $$r_t=\sigma(W_r[h_{t-1},x_t])$$</li>
+  <li><strong>更新门</strong>（控制保留多少旧/引入多少新）：
+    $$z_t=\sigma(W_z[h_{t-1},x_t])$$</li>
+  <li><strong>候选隐藏状态</strong>（重置门作用在旧状态上，$\tilde h_t$ 为候选）：
+    $$\tilde h_t=\tanh(W[r_t\odot h_{t-1}, x_t])$$</li>
+  <li><strong>最终隐藏状态</strong>（更新门做新旧加权）：
+    $$h_t=(1-z_t)\odot h_{t-1}+z_t\odot\tilde h_t$$</li>
+</ul>
+<h3>10.3 LSTM vs GRU</h3>
+<table>
+  <tr><th>维度</th><th>LSTM</th><th>GRU</th></tr>
+  <tr><td>门数量</td><td>3（遗忘+输入+输出）</td><td>2（更新+重置）</td></tr>
+  <tr><td>记忆单元</td><td>有独立 $c_t$</td><td>无，只有 $h_t$</td></tr>
+  <tr><td>参数量</td><td>多</td><td>少（约 LSTM 的 3/4）</td></tr>
+  <tr><td>训练速度</td><td>慢</td><td>快</td></tr>
+  <tr><td>性能</td><td>相当</td><td>相当（多数任务相近）</td></tr>
+</table>
+<blockquote><strong>记忆</strong>：GRU = LSTM 的「瘦身版」——把「遗忘门+输入门」合并成「更新门」，砍掉记忆单元。</blockquote>
+
+<!-- ============ 10 ============ -->
+<h2 id="s11">11. Seq2Seq + Attention</h2>
+<h3>11.1 Seq2Seq 及其瓶颈</h3>
+<ul>
+  <li><strong>结构</strong>：编码器（Encoder，RNN/LSTM/GRU）+ 解码器（Decoder，RNN/LSTM/GRU）。</li>
+  <li><strong>流程</strong>：编码器把整句<strong>压缩成一个固定长度的上下文向量</strong>，解码器据此逐步生成目标序列。</li>
+  <li><strong>瓶颈</strong>：① 定长向量难以表达长句，<strong>信息压缩丢失</strong>；② 解码每步都用<strong>同一个静态向量</strong>，无法动态聚焦。</li>
+</ul>
+<h3>11.2 Attention 核心思想</h3>
+<p>解码时<strong>不再用固定向量</strong>，而是每一步根据<strong>当前解码状态</strong>，动态地从编码器各时间步的隐藏状态中<strong>挑选最相关的信息</strong>加权。核心是「<strong>对齐</strong>」能力。</p>
+<h3>11.3 四步计算流程（必背）</h3>
+<ol>
+  <li><strong>相关性计算（打分）</strong>：算当前解码状态 $s_t$ 与编码器各隐藏状态 $h_i$ 的相似度得分。</li>
+  <li><strong>权重归一化</strong>：$\alpha_i=\mathrm{softmax}(score_i)$，得到注意力权重。</li>
+  <li><strong>上下文向量</strong>：$\mathrm{context}=\sum_i \alpha_i h_i$（加权求和）。</li>
+  <li><strong>解码融合</strong>：context 与 $s_t$ 拼接 → 线性变换 → Softmax 生成词概率。</li>
+</ol>
+<h3>11.4 三种评分函数</h3>
+<table>
+  <tr><th>评分方式</th><th>公式</th><th>特点</th></tr>
+  <tr><td>点积 Dot</td><td>$score=s_t^\top h_i$</td><td>最简单，要求两向量维度一致</td></tr>
+  <tr><td>通用 General</td><td>$score=s_t^\top W h_i$</td><td>引入可学习矩阵 W，<strong>对齐维度</strong>、增强表达</td></tr>
+  <tr><td>拼接 Concat</td><td>$score=v^\top\tanh(W[s_t;h_i])$</td><td>表达能力最强，含非线性，适合复杂对齐</td></tr>
+</table>
+<blockquote><strong>Attention 的残留问题</strong>：核心仍是 RNN，<strong>无法并行</strong>、<strong>长距离依赖未根除</strong>——于是有了 Transformer。</blockquote>
+
+<!-- ============ 11 ============ -->
+<h2 id="s12">12. Transformer（《Attention Is All You Need》）</h2>
+
+<h3>12.1 为什么诞生</h3>
+<ul>
+  <li>RNN 与 Attention 本质在做<strong>同一件事</strong>：建模序列中位置间的<strong>依赖关系</strong>。</li>
+  <li>RNN 靠隐藏状态递归<strong>隐式</strong>建模（顺序、慢、长距离弱）；Attention <strong>显式</strong>建模（并行、快、任意位置直连）。</li>
+  <li>Transformer <strong>彻底丢弃 RNN</strong>，仅靠注意力 + 位置编码完成所有依赖建模 → 可并行、长距离强。</li>
+</ul>
+
+<h3>12.2 整体架构</h3>
+<div style="max-width:460px;margin:14px auto"><svg viewBox="0 0 460 540" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:460px;display:block;background:#fff;border:1px solid #e5e8ee;border-radius:10px">
+  <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#8a94a6"/></marker></defs>
+  <text x="230.0" y="20" font-size="13" font-weight="700" fill="#111827" text-anchor="middle" font-family="Arial">Transformer 整体架构</text>
+  <rect x="250" y="30" width="200" height="40" rx="8" fill="#fff7ed" stroke="#ea580c" stroke-width="1.5"/>
+  <text x="350.0" y="47.0" font-size="13" font-weight="600" fill="#c2410c" text-anchor="middle" font-family="Arial">输出概率</text>
+  <text x="350.0" y="63.0" font-size="10" fill="#c2410c" text-anchor="middle" font-family="Arial">Softmax</text>
+  <rect x="250" y="86" width="200" height="36" rx="8" fill="#fff7ed" stroke="#ea580c" stroke-width="1.5"/>
+  <text x="350.0" y="108.0" font-size="13" font-weight="600" fill="#c2410c" text-anchor="middle" font-family="Arial">Linear</text>
+  <rect x="250" y="150" width="200" height="210" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+  <text x="350.0" y="252.0" font-size="14" font-weight="600" fill="#047857" text-anchor="middle" font-family="Arial">Decoder ×6</text>
+  <text x="350.0" y="268.0" font-size="10" fill="#047857" text-anchor="middle" font-family="Arial">Masked 自注意力 / 交叉注意力 / FFN</text>
+  <rect x="40" y="150" width="200" height="210" rx="8" fill="#eef2fd" stroke="#3b5bdb" stroke-width="1.5"/>
+  <text x="140.0" y="252.0" font-size="14" font-weight="600" fill="#3730a3" text-anchor="middle" font-family="Arial">Encoder ×6</text>
+  <text x="140.0" y="268.0" font-size="10" fill="#3730a3" text-anchor="middle" font-family="Arial">多头自注意力 / 前馈网络 FFN</text>
+  <rect x="40" y="400" width="200" height="46" rx="8" fill="#f3f4f6" stroke="#9ca3af" stroke-width="1.5"/>
+  <text x="140.0" y="420.0" font-size="13" font-weight="600" fill="#4b5563" text-anchor="middle" font-family="Arial">输入 Embedding</text>
+  <text x="140.0" y="436.0" font-size="10" fill="#4b5563" text-anchor="middle" font-family="Arial">+ 位置编码</text>
+  <rect x="250" y="400" width="200" height="46" rx="8" fill="#f3f4f6" stroke="#9ca3af" stroke-width="1.5"/>
+  <text x="350.0" y="420.0" font-size="13" font-weight="600" fill="#4b5563" text-anchor="middle" font-family="Arial">输出 Embedding</text>
+  <text x="350.0" y="436.0" font-size="10" fill="#4b5563" text-anchor="middle" font-family="Arial">+ 位置编码（shifted）</text>
+  <line x1="350" y1="70" x2="350" y2="86" stroke="#8a94a6" stroke-width="1.6" marker-end="url(#arr)"/>
+  <line x1="350" y1="122" x2="350" y2="150" stroke="#8a94a6" stroke-width="1.6" marker-end="url(#arr)"/>
+  <line x1="140" y1="400" x2="140" y2="360" stroke="#8a94a6" stroke-width="1.6" marker-end="url(#arr)"/>
+  <line x1="350" y1="400" x2="350" y2="360" stroke="#8a94a6" stroke-width="1.6" marker-end="url(#arr)"/>
+  <line x1="240" y1="240" x2="250" y2="240" stroke="#8a94a6" stroke-width="1.6" marker-end="url(#arr)"/>
+  <text x="240" y="228" font-size="10" fill="#8a94a6" text-anchor="middle" font-family="Arial">K V</text>
+  <text x="140" y="178" font-size="11" fill="#3730a3" text-anchor="middle" font-family="Arial">N 层堆叠</text>
+  <text x="350" y="178" font-size="11" fill="#047857" text-anchor="middle" font-family="Arial">N 层堆叠</text>
+</svg></div>
+<p>数据流：<strong>输入 Embedding + 位置编码 → Encoder×N → Decoder×N → Linear + Softmax → 输出概率</strong>。</p>
+<ul>
+  <li><strong>编码器（Encoder）</strong>：负责<strong>理解</strong>输入序列，生成每个 token 的上下文表示。</li>
+  <li><strong>解码器（Decoder）</strong>：负责<strong>生成</strong>目标序列，自回归逐词产出。</li>
+  <li>编码器、解码器各由 <strong>N 层（标准 6 层）结构相同</strong>的层堆叠；解码器的交叉注意力从编码器取 <strong>K、V</strong>。</li>
+</ul>
+
+<h3>12.3 输入表示：Embedding + 位置编码</h3>
+<p>每个 token 的输入向量 = <strong>词嵌入（Token Embedding）+ 位置编码（Positional Encoding）</strong>，二者相加（论文中嵌入还乘了缩放因子 $\sqrt{d_{model}}$，使嵌入与位置编码量级一致）：</p>
+$$\text{Input} = \sqrt{d_{model}}\cdot\text{Embedding}(token) + \text{PE}(pos)$$
+
+<h3>12.4 Self-Attention（自注意力）深度解析</h3>
+<h4>① Q/K/V 的直觉（检索比喻）</h4>
+<p>把注意力类比成<strong>「查询-键-值」检索</strong>：你要在图书馆（序列）里找资料——</p>
+<ul>
+  <li><strong>Query（查询）</strong>：我当前想找什么（当前词的「诉求」）。</li>
+  <li><strong>Key（键）</strong>：每本书的标签，用来和 Query 匹配。</li>
+  <li><strong>Value（值）</strong>：每本书的实际内容，匹配上之后取出来。</li>
+</ul>
+<p>计算过程 = 用 Query 和所有 Key 算相似度（打分）→ softmax 归一化成权重 → 按权重对 Value 加权求和。</p>
+
+<h4>② 完整计算流程</h4>
+<div style="max-width:560px;margin:14px auto"><svg viewBox="0 0 560 400" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:560px;display:block;background:#fff;border:1px solid #e5e8ee;border-radius:10px">
+  <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#8a94a6"/></marker></defs>
+  
+  <rect x="30" y="200" width="70" height="60" rx="8" fill="#f3f4f6" stroke="#9ca3af" stroke-width="1.5"/>
+  <text x="65.0" y="227.0" font-size="12" font-weight="600" fill="#4b5563" text-anchor="middle" font-family="Arial">输入 X</text>
+  <text x="65.0" y="243.0" font-size="10" fill="#4b5563" text-anchor="middle" font-family="Arial">(seq×d)</text>
+  <rect x="150" y="90" width="80" height="44" rx="8" fill="#eef2fd" stroke="#3b5bdb" stroke-width="1.5"/>
+  <text x="190.0" y="109.0" font-size="13" font-weight="600" fill="#3730a3" text-anchor="middle" font-family="Arial">Q</text>
+  <text x="190.0" y="125.0" font-size="10" fill="#3730a3" text-anchor="middle" font-family="Arial">X·W^Q</text>
+  <line x1="100" y1="230" x2="150" y2="112" stroke="#8a94a6" stroke-width="1.6" marker-end="url(#arr)"/>
+  <rect x="150" y="200" width="80" height="44" rx="8" fill="#eef2fd" stroke="#3b5bdb" stroke-width="1.5"/>
+  <text x="190.0" y="219.0" font-size="13" font-weight="600" fill="#3730a3" text-anchor="middle" font-family="Arial">K</text>
+  <text x="190.0" y="235.0" font-size="10" fill="#3730a3" text-anchor="middle" font-family="Arial">X·W^K</text>
+  <line x1="100" y1="230" x2="150" y2="222" stroke="#8a94a6" stroke-width="1.6" marker-end="url(#arr)"/>
+  <rect x="150" y="310" width="80" height="44" rx="8" fill="#eef2fd" stroke="#3b5bdb" stroke-width="1.5"/>
+  <text x="190.0" y="329.0" font-size="13" font-weight="600" fill="#3730a3" text-anchor="middle" font-family="Arial">V</text>
+  <text x="190.0" y="345.0" font-size="10" fill="#3730a3" text-anchor="middle" font-family="Arial">X·W^V</text>
+  <line x1="100" y1="230" x2="150" y2="332" stroke="#8a94a6" stroke-width="1.6" marker-end="url(#arr)"/>
+  <rect x="280" y="140" width="100" height="50" rx="8" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.5"/>
+  <text x="330.0" y="162.0" font-size="12" font-weight="600" fill="#6d28d9" text-anchor="middle" font-family="Arial">Q·Kᵀ</text>
+  <text x="330.0" y="178.0" font-size="10" fill="#6d28d9" text-anchor="middle" font-family="Arial">÷ √dₖ</text>
+  <line x1="230" y1="112" x2="280" y2="155" stroke="#8a94a6" stroke-width="1.6" marker-end="url(#arr)"/>
+  <line x1="230" y1="222" x2="280" y2="175" stroke="#8a94a6" stroke-width="1.6" marker-end="url(#arr)"/>
+  <rect x="410" y="140" width="90" height="50" rx="8" fill="#fff7ed" stroke="#ea580c" stroke-width="1.5"/>
+  <text x="455.0" y="162.0" font-size="12" font-weight="600" fill="#c2410c" text-anchor="middle" font-family="Arial">Softmax</text>
+  <text x="455.0" y="178.0" font-size="10" fill="#c2410c" text-anchor="middle" font-family="Arial">逐行归一化</text>
+  <line x1="380" y1="165" x2="410" y2="165" stroke="#8a94a6" stroke-width="1.6" marker-end="url(#arr)"/>
+  <rect x="410" y="280" width="90" height="50" rx="8" fill="#fff7ed" stroke="#ea580c" stroke-width="1.5"/>
+  <text x="455.0" y="302.0" font-size="12" font-weight="600" fill="#c2410c" text-anchor="middle" font-family="Arial">加权求和</text>
+  <text x="455.0" y="318.0" font-size="10" fill="#c2410c" text-anchor="middle" font-family="Arial">权重 × V</text>
+  <line x1="455" y1="190" x2="455" y2="280" stroke="#8a94a6" stroke-width="1.6" marker-end="url(#arr)"/>
+  <line x1="230" y1="332" x2="410" y2="305" stroke="#8a94a6" stroke-width="1.6" marker-end="url(#arr)"/>
+  <rect x="30" y="330" width="70" height="60" rx="8" fill="#f3f4f6" stroke="#9ca3af" stroke-width="1.5"/>
+  <text x="65.0" y="357.0" font-size="12" font-weight="600" fill="#4b5563" text-anchor="middle" font-family="Arial">输出 Z</text>
+  <text x="65.0" y="373.0" font-size="10" fill="#4b5563" text-anchor="middle" font-family="Arial">(seq×d)</text>
+  <text x="280.0" y="24" font-size="12.5" font-weight="700" fill="#111827" text-anchor="middle" font-family="Arial">Self-Attention 计算流程（缩放点积注意力）</text>
+  <text x="190" y="60" font-size="10" fill="#3b5bdb" text-anchor="middle" font-family="Arial">三个线性投影</text>
+</svg></div>
+<ol>
+  <li><strong>生成 Q/K/V</strong>（三个线性投影，$W^Q,W^K,W^V$ 可学习）：
+    $$Q=XW^Q,\quad K=XW^K,\quad V=XW^V$$</li>
+  <li><strong>缩放点积打分</strong>：
+    $$\mathrm{Attention}(Q,K,V)=\mathrm{softmax}\left(\frac{QK^\top}{\sqrt{d_k}}\right)V$$</li>
+</ol>
+
+<h4>③ 为什么除以 $\sqrt{d_k}$？（高频追问）</h4>
+<p>点积 $QK^\top$ 的每个元素是 $d_k$ 个乘积之和。假设 $q,k$ 独立、均值 0、方差 1，则点积的<strong>方差是 $d_k$</strong>（标准差 $\sqrt{d_k}$）。$d_k$ 越大，点积数值越大 → softmax 输入落在<strong>饱和区</strong>（分布极端化）→ 梯度趋近 0。除以 $\sqrt{d_k}$ 把方差拉回 1，<strong>保证 softmax 梯度稳定</strong>。</p>
+<blockquote><strong>为什么叫「自」注意力</strong>：Q/K/V 全部来自<strong>同一个输入序列本身</strong>，是「自己关注自己」；而 Seq2Seq 里的注意力是「解码器关注编码器」，属于交叉注意力。</blockquote>
+
+<h3>12.5 多头注意力（Multi-Head Attention）</h3>
+<ul>
+  <li><strong>动机</strong>：一句话含多种语义关系（指代、因果、动宾…），单一注意力头难以同时捕捉。</li>
+  <li><strong>做法</strong>：把 $d_{model}$ 维切成 $h$ 个头，每个头用独立的 Q/K/V 投影在 $d_k=d_{model}/h$ 维子空间里做注意力，各头专注不同关系，最后<strong>拼接 + 线性变换</strong>：
+    $$\mathrm{head}_i=\mathrm{Attention}(QW_i^Q,KW_i^K,VW_i^V)$$
+    $$\mathrm{MultiHead}=\mathrm{Concat}(\mathrm{head}_1,\dots,\mathrm{head}_h)W^O$$</li>
+  <li><strong>好处</strong>：类似 CNN 的多卷积核，让不同头关注不同子空间（句法、语义、指代…），表达能力更强。</li>
+</ul>
+
+<h3>12.6 位置编码（Positional Encoding）深入</h3>
+<ul>
+  <li><strong>问题</strong>：Transformer 并行处理、无顺序概念，无法区分「猫吃鱼」和「鱼吃猫」。</li>
+  <li><strong>方案</strong>：给每个位置加一个位置向量，与词向量相加。用正余弦函数（$pos$=位置，$i$=维度索引，$d_{model}$=向量维度）：
+    $$PE_{(pos,2i)}=\sin\left(\frac{pos}{10000^{2i/d_{model}}}\right),\qquad PE_{(pos,2i+1)}=\cos\left(\frac{pos}{10000^{2i/d_{model}}}\right)$$</li>
+  <li><strong>为什么用正余弦（三大优点）</strong>：
+    <ul>
+      <li><strong>值域稳定</strong>：都在 $[-1,1]$，不会数值倾斜。</li>
+      <li><strong>无参数、可外推</strong>：无需训练，且能处理比训练时更长的序列。</li>
+      <li><strong>能表达相对位置</strong>：由三角函数和差公式 $\sin(a+b)=\sin a\cos b+\cos a\sin b$，任意位置 $pos+k$ 的编码都能由 $pos$ 的编码经线性变换得到，模型可学到「相对偏移」。</li>
+    </ul>
+  </li>
+  <li><strong>补充</strong>：不同频率（$10000^{2i/d_{model}}$ 从 1 到 10000）让不同维度对应不同波长，类似「不同粗细的尺子」共同编码位置。</li>
+</ul>
+
+<h3>12.7 前馈网络（FFN）</h3>
+$$\mathrm{FFN}(x)=\max(0,\,xW_1+b_1)W_2+b_2$$
+<ul>
+  <li>两层线性 + 激活（原论文 ReLU，现代多用 GELU），中间维度 $d_{ff}=2048=4\times d_{model}$。</li>
+  <li><strong>Position-wise</strong>：对每个位置<strong>独立</strong>施加同样的变换，不跨位置交互（跨位置交互已由注意力完成）。</li>
+</ul>
+
+<h3>12.8 残差连接 + 层归一化（Add &amp; Norm）</h3>
+<p>每个子层（注意力、FFN）之后都接 <strong>残差连接 + LayerNorm</strong>：</p>
+$$\text{output}=\text{LayerNorm}(x+\text{Sublayer}(x))$$
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:16px 0">
+  <div><svg viewBox="0 0 460 330" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:460px;display:block;background:#fff;border:1px solid #e5e8ee;border-radius:10px">
+  <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#8a94a6"/></marker></defs>
+  <text x="230.0" y="20" font-size="13" font-weight="700" fill="#111827" text-anchor="middle" font-family="Arial">Encoder Layer 结构</text>
+  <text x="250.0" y="24" font-size="12.5" font-weight="700" fill="#111827" text-anchor="middle" font-family="Arial">Encoder Layer（×6）</text>
+  <rect x="150" y="34" width="200" height="44" rx="8" fill="#eef2fd" stroke="#3b5bdb" stroke-width="1.5"/>
+  <text x="250.0" y="53.0" font-size="12" font-weight="600" fill="#3730a3" text-anchor="middle" font-family="Arial">多头自注意力</text>
+  <text x="250.0" y="69.0" font-size="10" fill="#3730a3" text-anchor="middle" font-family="Arial">Multi-Head Self-Attention</text>
+  <rect x="150" y="86" width="200" height="34" rx="8" fill="#f3f4f6" stroke="#9ca3af" stroke-width="1.5"/>
+  <text x="250.0" y="107.0" font-size="11" font-weight="600" fill="#4b5563" text-anchor="middle" font-family="Arial">Add & Norm</text>
+  <rect x="150" y="128" width="200" height="44" rx="8" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.5"/>
+  <text x="250.0" y="147.0" font-size="12" font-weight="600" fill="#6d28d9" text-anchor="middle" font-family="Arial">前馈网络 FFN</text>
+  <text x="250.0" y="163.0" font-size="10" fill="#6d28d9" text-anchor="middle" font-family="Arial">Position-wise FFN</text>
+  <rect x="150" y="180" width="200" height="34" rx="8" fill="#f3f4f6" stroke="#9ca3af" stroke-width="1.5"/>
+  <text x="250.0" y="201.0" font-size="11" font-weight="600" fill="#4b5563" text-anchor="middle" font-family="Arial">Add & Norm</text>
+  <line x1="250.0" y1="78" x2="250.0" y2="86" stroke="#8a94a6" stroke-width="1.6" marker-end="url(#arr)"/>
+  <line x1="250.0" y1="120" x2="250.0" y2="128" stroke="#8a94a6" stroke-width="1.6" marker-end="url(#arr)"/>
+  <line x1="250.0" y1="170" x2="250.0" y2="178" stroke="#8a94a6" stroke-width="1.6" marker-end="url(#arr)"/>
+  <line x1="250.0" y1="212" x2="250.0" y2="220" stroke="#8a94a6" stroke-width="1.6" marker-end="url(#arr)"/>
+  <path d="M 350 86 C 390 86, 390 103, 350 103" fill="none" stroke="#8a94a6" stroke-width="1.4" marker-end="url(#arr)"/>
+  <text x="396" y="98" font-size="9.5" fill="#8a94a6" font-family="Arial">残差</text>
+  <path d="M 350 178 C 390 178, 390 195, 350 195" fill="none" stroke="#8a94a6" stroke-width="1.4" marker-end="url(#arr)"/>
+  <text x="396" y="190" font-size="9.5" fill="#8a94a6" font-family="Arial">残差</text>
+</svg></div>
+  <div><svg viewBox="0 0 460 420" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:460px;display:block;background:#fff;border:1px solid #e5e8ee;border-radius:10px">
+  <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#8a94a6"/></marker></defs>
+  <text x="230.0" y="20" font-size="13" font-weight="700" fill="#111827" text-anchor="middle" font-family="Arial">Decoder Layer 结构</text>
+  <text x="250.0" y="24" font-size="12.5" font-weight="700" fill="#111827" text-anchor="middle" font-family="Arial">Decoder Layer（×6）</text>
+  <rect x="150" y="34" width="200" height="44" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+  <text x="250.0" y="53.0" font-size="11" font-weight="600" fill="#047857" text-anchor="middle" font-family="Arial">Masked 多头自注意力</text>
+  <text x="250.0" y="69.0" font-size="10" fill="#047857" text-anchor="middle" font-family="Arial">Masked Multi-Head Self-Attn</text>
+  <rect x="150" y="86" width="200" height="34" rx="8" fill="#f3f4f6" stroke="#9ca3af" stroke-width="1.5"/>
+  <text x="250.0" y="107.0" font-size="11" font-weight="600" fill="#4b5563" text-anchor="middle" font-family="Arial">Add & Norm</text>
+  <rect x="150" y="128" width="200" height="44" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+  <text x="250.0" y="147.0" font-size="10" font-weight="600" fill="#047857" text-anchor="middle" font-family="Arial">交叉注意力</text>
+  <text x="250.0" y="163.0" font-size="10" fill="#047857" text-anchor="middle" font-family="Arial">Cross-Attention (来自 Encoder 的 K,V)</text>
+  <rect x="150" y="180" width="200" height="34" rx="8" fill="#f3f4f6" stroke="#9ca3af" stroke-width="1.5"/>
+  <text x="250.0" y="201.0" font-size="11" font-weight="600" fill="#4b5563" text-anchor="middle" font-family="Arial">Add & Norm</text>
+  <rect x="150" y="222" width="200" height="44" rx="8" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.5"/>
+  <text x="250.0" y="241.0" font-size="12" font-weight="600" fill="#6d28d9" text-anchor="middle" font-family="Arial">前馈网络 FFN</text>
+  <text x="250.0" y="257.0" font-size="10" fill="#6d28d9" text-anchor="middle" font-family="Arial">Position-wise FFN</text>
+  <rect x="150" y="274" width="200" height="34" rx="8" fill="#f3f4f6" stroke="#9ca3af" stroke-width="1.5"/>
+  <text x="250.0" y="295.0" font-size="11" font-weight="600" fill="#4b5563" text-anchor="middle" font-family="Arial">Add & Norm</text>
+  <line x1="250.0" y1="78" x2="250.0" y2="86" stroke="#8a94a6" stroke-width="1.6" marker-end="url(#arr)"/>
+  <line x1="250.0" y1="120" x2="250.0" y2="128" stroke="#8a94a6" stroke-width="1.6" marker-end="url(#arr)"/>
+  <line x1="250.0" y1="170" x2="250.0" y2="178" stroke="#8a94a6" stroke-width="1.6" marker-end="url(#arr)"/>
+  <line x1="250.0" y1="212" x2="250.0" y2="220" stroke="#8a94a6" stroke-width="1.6" marker-end="url(#arr)"/>
+  <line x1="250.0" y1="262" x2="250.0" y2="270" stroke="#8a94a6" stroke-width="1.6" marker-end="url(#arr)"/>
+  <line x1="250.0" y1="304" x2="250.0" y2="312" stroke="#8a94a6" stroke-width="1.6" marker-end="url(#arr)"/>
+</svg></div>
+</div>
+<ul>
+  <li><strong>残差连接</strong>：给梯度一条「捷径」，<strong>是能堆叠多层的关键</strong>，缓解深层梯度消失。</li>
+  <li><strong>LayerNorm</strong>：对每个 token 的特征向量做标准化（均 0 方差 1）+ 缩放平移，稳定训练。</li>
+  <li><strong>Post-Norm vs Pre-Norm</strong>：原论文是「先子层再 Norm」（Post-Norm）；现代大模型（如 GPT）多用「先 Norm 再子层」（Pre-Norm），训练更稳定、更易加深。</li>
+</ul>
+
+<h3>12.9 解码器（Decoder）详解 —— 如何逐词生成</h3>
+<p>前面主要讲了编码器（理解输入），这一节专门补齐<strong>解码器（生成输出）</strong>的完整工作原理。</p>
+
+<h4>① 先看整体差异（速查）</h4>
+<table>
+  <tr><th>维度</th><th>Encoder</th><th>Decoder</th></tr>
+  <tr><td>注意力</td><td>普通多头自注意力（能看到全部位置）</td><td><strong>Masked</strong> 自注意力（只看前文）</td></tr>
+  <tr><td>交叉注意力</td><td>无</td><td><strong>Cross-Attention</strong>：Q 来自解码器，K/V 来自编码器输出</td></tr>
+  <tr><td>方向性</td><td>双向（上下文全可见）</td><td>单向（因果，从左到右）</td></tr>
+</table>
+
+<h4>② 解码器的输入：Shifted Right（右移一位）</h4>
+<p>解码器要预测「下一个词」，所以它的输入是<strong>目标序列整体右移一位</strong>，开头插入起始标记 <code>&lt;sos&gt;</code>（Start of Sentence）：</p>
+<pre>目标序列：   I    love   you   &lt;eos&gt;
+解码输入：   &lt;sos&gt;  I    love   you     ← 每个位置负责预测「它右边那个词」</pre>
+<p>于是位置 $t$ 的输出，就是在「已有前文 <code>&lt;sos&gt; ... 词(t-1)</code>」的条件下，预测下一个词。</p>
+
+<h4>③ 三个子层逐一详解</h4>
+
+<p><strong>子层 1：Masked 自注意力（Masked Self-Attention）</strong></p>
+<ul>
+  <li><strong>作用</strong>：让每个位置只关注<strong>它自己及前面的词</strong>，建模目标序列内部的「前文依赖」。</li>
+  <li><strong>为什么必须 Mask</strong>：训练时整句并行输入，若不加 mask，位置 $t$ 就能「偷看」到 $t{+}1$ 及之后的词（<strong>信息泄露</strong>），模型就学不会「逐词生成」。加 mask 后，即使并行训练，每个位置也只能像逐词生成一样「只看前文」，保证<strong>训练与推理一致</strong>。</li>
+  <li><strong>实现</strong>：把注意力得分矩阵中「当前位置对<strong>未来位置</strong>」的分数设为 $-\infty$，softmax 后这些位置权重归 0。mask 后相当于一个<strong>下三角可见</strong>的矩阵：</li>
+</ul>
+<pre>注意力可见矩阵（✗ = 屏蔽，设 -∞）：
+        K1    K2    K3    K4
+Q1      ✓     ✗     ✗     ✗
+Q2      ✓     ✓     ✗     ✗
+Q3      ✓     ✓     ✓     ✗
+Q4      ✓     ✓     ✓     ✓</pre>
+
+<p><strong>子层 2：交叉注意力（Cross-Attention / Encoder-Decoder Attention）</strong></p>
+<ul>
+  <li><strong>作用</strong>：让解码器「看向」输入序列（源语言），从编码器输出里提取当前生成所需的信息——本质就是 Seq2Seq 里 Attention 的翻版。</li>
+  <li><strong>Q/K/V 来源</strong>：<strong>Q 来自解码器</strong>（当前已生成的前文表示），<strong>K、V 来自编码器输出</strong>（整个源序列的上下文）。</li>
+  <li><strong>直觉</strong>：解码器每生成一个词，都用「当前的 Q」去问编码器「源句里哪些位置最相关」，再按权重把对应的 V（源句信息）取过来。</li>
+</ul>
+
+<p><strong>子层 3：前馈网络 FFN</strong>：与编码器完全一致，逐位置非线性变换。</p>
+<p>（三个子层之后都接「残差连接 + LayerNorm」，结构见 12.8 的 Decoder Layer 图。）</p>
+<p><strong>两种 Mask 小结</strong>：</p>
+<ul>
+  <li><strong>Look-ahead Mask</strong>：屏蔽「未来位置」，仅解码器自注意力用（上文子层 1）。</li>
+  <li><strong>Padding Mask</strong>：屏蔽 <code>&lt;pad&gt;</code> 填充位置，防止注意力关注无意义的补齐 token（编解码器都用）。</li>
+</ul>
+
+<h4>④ 自回归解码流程（逐步演示）</h4>
+<p>以「我爱你 → I love you」为例，解码器逐词生成：</p>
+<table>
+  <tr><th>步</th><th>解码器输入</th><th>预测（取最后位置）</th><th>拼到输出</th></tr>
+  <tr><td>1</td><td><code>&lt;sos&gt;</code></td><td>I</td><td>I</td></tr>
+  <tr><td>2</td><td><code>&lt;sos&gt; I</code></td><td>love</td><td>I love</td></tr>
+  <tr><td>3</td><td><code>&lt;sos&gt; I love</code></td><td>you</td><td>I love you</td></tr>
+  <tr><td>4</td><td><code>&lt;sos&gt; I love you</code></td><td><code>&lt;eos&gt;</code></td><td>结束</td></tr>
+</table>
+<p>每一步都把「已生成的全部词」重新输入解码器，只取<strong>最后一个位置</strong>的输出作为下一词，直到 <code>&lt;eos&gt;</code>。这就是<strong>自回归（Autoregressive）</strong>：当前输出依赖自己之前的所有输出。</p>
+
+<h4>⑤ 生成策略（怎么从概率分布里选词）</h4>
+<ul>
+  <li><strong>贪心搜索（Greedy）</strong>：每步取概率最大的词，最快，但可能「一步错、步步错」（局部最优）。</li>
+  <li><strong>束搜索（Beam Search）</strong>：每步保留 top-k（束宽）个候选序列，兼顾质量与速度，机器翻译常用。</li>
+  <li><strong>采样 / top-k / top-p</strong>：按概率随机采样（或限制前 k 个、累计概率 top-p），多样性更好，GPT 等大模型生成常用。</li>
+</ul>
+
+<h3>12.10 训练 vs 推理</h3>
+<table>
+  <tr><th>阶段</th><th>方式</th><th>特点</th></tr>
+  <tr><td>训练</td><td>一次性输入完整目标序列（shifted right），各位置并行预测 + Look-ahead Mask</td><td>并行高效，<strong>Teacher Forcing</strong>（用真实前一个词）</td></tr>
+  <tr><td>推理</td><td>逐词自回归，每步重新输入已生成序列</td><td>顺序执行，无法并行；用贪心/束搜索等策略选词</td></tr>
+</table>
+
+<h3>12.11 计算复杂度与超参</h3>
+<ul>
+  <li><strong>复杂度</strong>：自注意力 $O(n^2\cdot d)$，RNN $O(n\cdot d^2)$。当序列长度 $n$ 不太大时自注意力更优；$n$ 很大时（长文本）$O(n^2)$ 成为瓶颈（催生稀疏注意力、线性注意力等优化）。</li>
+  <li><strong>论文 base 配置</strong>：$d_{model}=512,\ h=8,\ N=6,\ d_{ff}=2048,\ dropout=0.1$，约 65M 参数。</li>
+</ul>
+
+<h3>12.12 三类预训练模型（Transformer 的延伸）</h3>
+<table>
+  <tr><th>类型</th><th>代表</th><th>结构</th></tr>
+  <tr><td>Decoder-only</td><td>GPT</td><td>只用解码器，Masked 自注意力，生成式</td></tr>
+  <tr><td>Encoder-only</td><td>BERT</td><td>只用编码器，双向自注意力，理解式（MLM）</td></tr>
+  <tr><td>Encoder-Decoder</td><td>T5</td><td>完整结构，统一「文本到文本」</td></tr>
+</table>
+
+<h3 id="s12-13">12.13 完整执行顺序图详解（编号 1 → 16）</h3>
+<div class="tf-detail">
+
+<p>以下把 Transformer 一次完整的前向执行拆成 <strong>1 → 16</strong> 个编号步骤，每步标注模块、公式与张量形状（参数：d_model = 512，h = 8，d_k = d_v = 64，N = 6）。本节由「Transformer_顺序图详解.html」合并而来，与上方 12.1~12.12 互为补充：<strong>那边讲原理，这边讲顺序</strong>——编号 1 → 16 就是数据流从输入到输出的真实执行顺序。</p>
+
+<div class="diagram-card">
+<svg viewBox="0 0 680 1050" xmlns="http://www.w3.org/2000/svg" font-family="'Segoe UI','Microsoft YaHei',sans-serif">
+  <defs>
+  <marker id="arw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5F6368"/></marker>
+  <marker id="arwo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#E8710A"/></marker>
+  <marker id="arwg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#9AA0A6"/></marker>
+  </defs>
+  <rect width="680" height="1050" fill="#ffffff"/>
+  <text x="340" y="32" text-anchor="middle" font-size="18" font-weight="bold" fill="#202124">Transformer 完整执行顺序图（1 → 16）</text>
+  <text x="340" y="52" text-anchor="middle" font-size="12" fill="#5F6368">Encoder（左，×6 层）→ memory → Decoder（右，×6 层）→ 输出概率</text>
+  <text x="190" y="72" text-anchor="middle" font-size="14" font-weight="bold" fill="#1A73E8">Encoder（×6 层）</text>
+  <text x="190" y="88" text-anchor="middle" font-size="11" fill="#5F6368">输入：源序列（如 Je suis étudiant）</text>
+  <line x1="190" y1="92" x2="190" y2="99" stroke="#5F6368" stroke-width="1.8" marker-end="url(#arw)"/>
+  <text x="510" y="72" text-anchor="middle" font-size="14" font-weight="bold" fill="#E37400">Decoder（×6 层）</text>
+  <text x="510" y="88" text-anchor="middle" font-size="11" fill="#5F6368">输入：目标序列右移一位（&lt;sos&gt; je …）</text>
+  <line x1="510" y1="92" x2="510" y2="99" stroke="#5F6368" stroke-width="1.8" marker-end="url(#arw)"/>
+  <rect x="70" y="100" width="240" height="58" rx="8" fill="#E8F0FE" stroke="#1A73E8" stroke-width="1.5"/>
+  <text x="190" y="124" text-anchor="middle" font-size="13" font-weight="bold" fill="#202124">Input Embedding + 位置编码</text>
+  <text x="190" y="145" text-anchor="middle" font-size="10.5" fill="#5F6368">token → (B, L, 512)，乘 √d_model</text>
+  <rect x="70" y="184" width="240" height="66" rx="8" fill="#D2E3FC" stroke="#1A73E8" stroke-width="1.5"/>
+  <text x="190" y="210" text-anchor="middle" font-size="13" font-weight="bold" fill="#202124">Multi-Head Self-Attention</text>
+  <text x="190" y="228" text-anchor="middle" font-size="10.5" fill="#5F6368">Q=K=V ← 步骤1输出 | h=8 头, d_k=64</text>
+  <text x="190" y="243" text-anchor="middle" font-size="10.5" fill="#5F6368">softmax(QKᵀ/√d_k)·V</text>
+  <rect x="70" y="276" width="240" height="42" rx="8" fill="#E6F4EA" stroke="#188038" stroke-width="1.5"/>
+  <text x="190" y="301" text-anchor="middle" font-size="13" font-weight="bold" fill="#202124">Add &amp; Norm（残差 + LayerNorm）</text>
+  <rect x="70" y="344" width="240" height="66" rx="8" fill="#E8F0FE" stroke="#1A73E8" stroke-width="1.5"/>
+  <text x="190" y="370" text-anchor="middle" font-size="13" font-weight="bold" fill="#202124">Feed Forward（FFN）</text>
+  <text x="190" y="389" text-anchor="middle" font-size="10.5" fill="#5F6368">max(0, xW₁+b₁)W₂+b₂</text>
+  <text x="190" y="404" text-anchor="middle" font-size="10.5" fill="#5F6368">512 → 2048 → 512</text>
+  <rect x="70" y="436" width="240" height="42" rx="8" fill="#E6F4EA" stroke="#188038" stroke-width="1.5"/>
+  <text x="190" y="461" text-anchor="middle" font-size="13" font-weight="bold" fill="#202124">Add &amp; Norm（残差 + LayerNorm）</text>
+  <rect x="70" y="520" width="240" height="44" rx="10" fill="#ECEFF1" stroke="#5F6368" stroke-width="1.5"/>
+  <text x="190" y="539" text-anchor="middle" font-size="13" font-weight="bold" fill="#202124">Encoder 最终输出（memory）</text>
+  <text x="190" y="556" text-anchor="middle" font-size="10.5" fill="#5F6368">(B, L, 512) → 作每层 Cross-Attention 的 K、V</text>
+  <rect x="390" y="100" width="240" height="58" rx="8" fill="#FEF7E0" stroke="#F9AB00" stroke-width="1.5"/>
+  <text x="510" y="124" text-anchor="middle" font-size="13" font-weight="bold" fill="#202124">Output Embedding + 位置编码</text>
+  <text x="510" y="145" text-anchor="middle" font-size="10.5" fill="#5F6368">右移一位 + &lt;sos&gt; → (B, Lt, 512)</text>
+  <rect x="390" y="184" width="240" height="66" rx="8" fill="#FEEFC3" stroke="#E37400" stroke-width="1.5"/>
+  <text x="510" y="210" text-anchor="middle" font-size="13" font-weight="bold" fill="#202124">Masked Self-Attention</text>
+  <text x="510" y="228" text-anchor="middle" font-size="10.5" fill="#5F6368">多头自注意力 + 因果掩码</text>
+  <text x="510" y="243" text-anchor="middle" font-size="10.5" fill="#5F6368">只 attend 已生成的 token</text>
+  <rect x="390" y="276" width="240" height="42" rx="8" fill="#E6F4EA" stroke="#188038" stroke-width="1.5"/>
+  <text x="510" y="301" text-anchor="middle" font-size="13" font-weight="bold" fill="#202124">Add &amp; Norm（残差 + LayerNorm）</text>
+  <rect x="390" y="344" width="240" height="76" rx="8" fill="#FDE293" stroke="#E37400" stroke-width="2"/>
+  <text x="510" y="368" text-anchor="middle" font-size="13" font-weight="bold" fill="#202124">Cross-Attention（交叉注意力）</text>
+  <text x="510" y="388" text-anchor="middle" font-size="10.5" fill="#5F6368">Q ← 步骤 9 输出（目标侧）</text>
+  <text x="510" y="404" text-anchor="middle" font-size="10.5" fill="#5F6368">K, V ← 步骤 6 memory（源侧）</text>
+  <rect x="390" y="446" width="240" height="42" rx="8" fill="#E6F4EA" stroke="#188038" stroke-width="1.5"/>
+  <text x="510" y="469" text-anchor="middle" font-size="13" font-weight="bold" fill="#202124">Add &amp; Norm（残差 + LayerNorm）</text>
+  <rect x="390" y="514" width="240" height="66" rx="8" fill="#FEF7E0" stroke="#F9AB00" stroke-width="1.5"/>
+  <text x="510" y="542" text-anchor="middle" font-size="13" font-weight="bold" fill="#202124">Feed Forward（FFN）</text>
+  <text x="510" y="560" text-anchor="middle" font-size="10.5" fill="#5F6368">512 → 2048 → 512</text>
+  <rect x="390" y="606" width="240" height="42" rx="8" fill="#E6F4EA" stroke="#188038" stroke-width="1.5"/>
+  <text x="510" y="629" text-anchor="middle" font-size="13" font-weight="bold" fill="#202124">Add &amp; Norm（残差 + LayerNorm）</text>
+  <rect x="390" y="690" width="240" height="48" rx="8" fill="#F3E8FD" stroke="#A142F4" stroke-width="1.5"/>
+  <text x="510" y="714" text-anchor="middle" font-size="13" font-weight="bold" fill="#202124">Linear</text>
+  <text x="510" y="731" text-anchor="middle" font-size="10.5" fill="#5F6368">512 → V（词表大小）</text>
+  <rect x="390" y="764" width="240" height="42" rx="8" fill="#F3E8FD" stroke="#A142F4" stroke-width="1.5"/>
+  <text x="510" y="789" text-anchor="middle" font-size="13" font-weight="bold" fill="#202124">Softmax</text>
+  <rect x="390" y="832" width="240" height="48" rx="8" fill="#F3E8FD" stroke="#A142F4" stroke-width="1.5"/>
+  <text x="510" y="856" text-anchor="middle" font-size="13" font-weight="bold" fill="#202124">输出概率分布</text>
+  <text x="510" y="873" text-anchor="middle" font-size="10.5" fill="#5F6368">P(下一个词 | 已生成序列)</text>
+  <line x1="190" y1="158" x2="190" y2="183" stroke="#5F6368" stroke-width="1.8" marker-end="url(#arw)"/>
+  <line x1="190" y1="250" x2="190" y2="275" stroke="#5F6368" stroke-width="1.8" marker-end="url(#arw)"/>
+  <line x1="190" y1="318" x2="190" y2="343" stroke="#5F6368" stroke-width="1.8" marker-end="url(#arw)"/>
+  <line x1="190" y1="410" x2="190" y2="435" stroke="#5F6368" stroke-width="1.8" marker-end="url(#arw)"/>
+  <line x1="190" y1="478" x2="190" y2="519" stroke="#5F6368" stroke-width="1.8" marker-end="url(#arw)"/>
+  <line x1="510" y1="158" x2="510" y2="183" stroke="#5F6368" stroke-width="1.8" marker-end="url(#arw)"/>
+  <line x1="510" y1="250" x2="510" y2="275" stroke="#5F6368" stroke-width="1.8" marker-end="url(#arw)"/>
+  <line x1="510" y1="318" x2="510" y2="342" stroke="#5F6368" stroke-width="1.8" marker-end="url(#arw)"/>
+  <line x1="510" y1="420" x2="510" y2="445" stroke="#5F6368" stroke-width="1.8" marker-end="url(#arw)"/>
+  <line x1="510" y1="488" x2="510" y2="513" stroke="#5F6368" stroke-width="1.8" marker-end="url(#arw)"/>
+  <line x1="510" y1="580" x2="510" y2="605" stroke="#5F6368" stroke-width="1.8" marker-end="url(#arw)"/>
+  <line x1="510" y1="648" x2="510" y2="688" stroke="#5F6368" stroke-width="1.8" marker-end="url(#arw)"/>
+  <line x1="510" y1="738" x2="510" y2="763" stroke="#5F6368" stroke-width="1.8" marker-end="url(#arw)"/>
+  <line x1="510" y1="806" x2="510" y2="831" stroke="#5F6368" stroke-width="1.8" marker-end="url(#arw)"/>
+  <text x="524" y="336" font-size="11" font-style="italic" font-weight="bold" fill="#E37400">Q</text>
+  <path d="M310,542 H350 V382 H388" fill="none" stroke="#E8710A" stroke-width="2.5" marker-end="url(#arwo)"/>
+  <text x="364" y="374" text-anchor="middle" font-size="11" font-weight="bold" fill="#E8710A">K, V</text>
+  <path d="M190,171 H52 V297 H68" fill="none" stroke="#9AA0A6" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arwg)"/>
+  <path d="M190,331 H38 V457 H68" fill="none" stroke="#9AA0A6" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arwg)"/>
+  <path d="M510,171 H642 V297 H632" fill="none" stroke="#9AA0A6" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arwg)"/>
+  <path d="M510,331 H646 V467 H632" fill="none" stroke="#9AA0A6" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arwg)"/>
+  <path d="M510,501 H642 V627 H632" fill="none" stroke="#9AA0A6" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arwg)"/>
+  <line x1="30" y1="100" x2="30" y2="478" stroke="#5F6368" stroke-width="1.5"/>
+  <line x1="24" y1="100" x2="36" y2="100" stroke="#5F6368" stroke-width="1.5"/>
+  <line x1="24" y1="478" x2="36" y2="478" stroke="#5F6368" stroke-width="1.5"/>
+  <text x="30" y="92" text-anchor="middle" font-size="12" font-weight="bold" fill="#5F6368">×6</text>
+  <line x1="656" y1="100" x2="656" y2="648" stroke="#5F6368" stroke-width="1.5"/>
+  <line x1="650" y1="100" x2="662" y2="100" stroke="#5F6368" stroke-width="1.5"/>
+  <line x1="650" y1="648" x2="662" y2="648" stroke="#5F6368" stroke-width="1.5"/>
+  <text x="656" y="92" text-anchor="middle" font-size="12" font-weight="bold" fill="#5F6368">×6</text>
+  <g font-size="12" font-weight="bold" text-anchor="middle">
+  <circle cx="70" cy="100" r="12" fill="#E53935"/><text x="70" y="104.5" fill="#ffffff">1</text>
+  <circle cx="70" cy="184" r="12" fill="#E53935"/><text x="70" y="188.5" fill="#ffffff">2</text>
+  <circle cx="70" cy="276" r="12" fill="#E53935"/><text x="70" y="280.5" fill="#ffffff">3</text>
+  <circle cx="70" cy="344" r="12" fill="#E53935"/><text x="70" y="348.5" fill="#ffffff">4</text>
+  <circle cx="70" cy="436" r="12" fill="#E53935"/><text x="70" y="440.5" fill="#ffffff">5</text>
+  <circle cx="70" cy="520" r="12" fill="#E53935"/><text x="70" y="524.5" fill="#ffffff">6</text>
+  <circle cx="390" cy="100" r="12" fill="#E53935"/><text x="390" y="104.5" fill="#ffffff">7</text>
+  <circle cx="390" cy="184" r="12" fill="#E53935"/><text x="390" y="188.5" fill="#ffffff">8</text>
+  <circle cx="390" cy="276" r="12" fill="#E53935"/><text x="390" y="280.5" fill="#ffffff">9</text>
+  <circle cx="390" cy="344" r="12" fill="#E53935"/><text x="390" y="348.5" fill="#ffffff">10</text>
+  <circle cx="390" cy="446" r="12" fill="#E53935"/><text x="390" y="450.5" fill="#ffffff">11</text>
+  <circle cx="390" cy="514" r="12" fill="#E53935"/><text x="390" y="518.5" fill="#ffffff">12</text>
+  <circle cx="390" cy="606" r="12" fill="#E53935"/><text x="390" y="610.5" fill="#ffffff">13</text>
+  <circle cx="390" cy="690" r="12" fill="#E53935"/><text x="390" y="694.5" fill="#ffffff">14</text>
+  <circle cx="390" cy="764" r="12" fill="#E53935"/><text x="390" y="768.5" fill="#ffffff">15</text>
+  <circle cx="390" cy="832" r="12" fill="#E53935"/><text x="390" y="836.5" fill="#ffffff">16</text>
+  </g>
+  <rect x="40" y="902" width="600" height="130" rx="8" fill="#F8F9FA" stroke="#DADCE0"/>
+  <text x="60" y="924" font-size="12" font-weight="bold" fill="#202124">编号对照（按执行顺序 1 → 16）</text>
+  <text x="60" y="946" font-size="11" fill="#3C4043">Encoder 层内（×6）：1 嵌入+PE → 2 自注意力 → 3 Add&amp;Norm → 4 FFN → 5 Add&amp;Norm</text>
+  <text x="60" y="964" font-size="11" fill="#3C4043">6 memory：Encoder 最终输出 (B, L, 512)，作每层 Decoder 交叉注意力的 K、V</text>
+  <text x="60" y="982" font-size="11" fill="#3C4043">Decoder 层内（×6）：7 嵌入+PE → 8 掩码自注意力 → 9 Add&amp;Norm → 10 Cross-Attention（Q←9，K/V←6）</text>
+  <text x="60" y="1000" font-size="11" fill="#3C4043">→ 11 Add&amp;Norm → 12 FFN → 13 Add&amp;Norm</text>
+  <text x="60" y="1018" font-size="11" fill="#3C4043">输出层：14 Linear（512→V）→ 15 Softmax → 16 输出下一个词的概率</text>
+  </svg>
+</div>
+
+<div class="toc">
+  <b>本节目录：</b>
+  <a href="#enc">Encoder 侧（1~5）</a>
+  <a href="#mem">memory 桥（6）</a>
+  <a href="#dec">Decoder 侧（7~13）</a>
+  <a href="#out">输出层（14~16）</a>
+  <a href="#cmp">三种注意力对比</a>
+  <a href="#faq">易错点 FAQ</a>
+</div>
+
+<h4 class="tf-sec" id="enc">Encoder 侧（步骤 1~5，整组重复 N=6 次）<span class="tag enc">蓝色区</span></h4>
+
+  <div class="step">
+    <div class="badge">1</div>
+    <div class="step-body">
+      <div class="step-title">输入嵌入 + 位置编码<span class="en">Input Embedding + Positional Encoding</span></div>
+      <div class="step-desc">
+        源序列（如 "Je suis étudiant"）先查词表转成 one-hot，再乘嵌入矩阵得到稠密向量；
+        因为自注意力本身<b>不含位置信息</b>（打乱词序结果不变），必须叠加位置编码注入顺序信息。
+        嵌入结果乘 <code>√d_model</code>（=√512≈22.6）是为了让嵌入值和 PE 的量级匹配，不被 PE 淹没。
+      </div>
+      <div class="formula">PE(pos, 2i) = sin(pos / 10000<sup>2i/d</sup>)　　PE(pos, 2i+1) = cos(pos / 10000<sup>2i/d</sup>)</div>
+      <div class="shape">输出：(B, L, 512)，L 为源序列长度</div>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="badge">2</div>
+    <div class="step-body">
+      <div class="step-title">多头自注意力<span class="en">Multi-Head Self-Attention</span></div>
+      <div class="step-desc">
+        同一份输入分别经三个线性层得到 <b>Q、K、V</b>（这就是"自"注意力——Q、K、V 全来自自己）。
+        拆成 h=8 个头，每头维度 d_k=d_v=64（8×64=512），各头独立算注意力后再拼接。
+        多头的意义：不同头可以关注不同模式（语法依赖、邻近词、远距离搭配……）。
+      </div>
+      <div class="formula">Attention(Q, K, V) = softmax(QKᵀ / √d_k) · V</div>
+      <div class="formula">MultiHead(Q,K,V) = Concat(head₁,…,head₈)·W<sup>O</sup></div>
+      <div class="shape">单头 scores：(B, 8, L, L)　→　输出拼回 (B, L, 512)</div>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="badge">3</div>
+    <div class="step-body">
+      <div class="step-title">Add &amp; Norm<span class="en">残差连接 + LayerNorm</span></div>
+      <div class="step-desc">
+        <b>残差</b>：把步骤 2 的输入直接加回来（图中灰色虚线 shortcut），
+        缓解深层网络梯度消失，让每层只需学习"增量"。<br>
+        <b>LayerNorm</b>：对每个 token 的 512 维向量做归一化（按特征维度，不是按 batch），
+        稳定训练、加快收敛。NLP 序列长度不定，LN 比 BN 更适合。
+      </div>
+      <div class="formula">output = LayerNorm(x + SubLayer(x))</div>
+      <div class="shape">输出：(B, L, 512)</div>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="badge">4</div>
+    <div class="step-body">
+      <div class="step-title">前馈网络<span class="en">Position-wise Feed-Forward</span></div>
+      <div class="step-desc">
+        两层全连接，先升维到 2048（4 倍扩展）再降回 512，中间用 ReLU。
+        "Position-wise" 指对<b>每个位置独立</b>用同一组权重（等价于 kernel=1 的一维卷积）。
+        注意力负责" Mixing 信息"（词与词交互），FFN 负责"对每个位置做非线性变换/存储知识"。
+      </div>
+      <div class="formula">FFN(x) = max(0, x·W₁ + b₁)·W₂ + b₂</div>
+      <div class="shape">(B, L, 512) → (B, L, 2048) → (B, L, 512)</div>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="badge">5</div>
+    <div class="step-body">
+      <div class="step-title">Add &amp; Norm（第二次）</div>
+      <div class="step-desc">
+        与步骤 3 相同：FFN 的输入（步骤 3 的输出）经虚线 shortcut 加回来，再做 LayerNorm。
+        至此一个 Encoder 层结束：<b>每个子模块（注意力、FFN）都跟一个 Add&amp;Norm 配对</b>——这是 Transformer 的标准节奏。
+      </div>
+      <div class="shape">输出：(B, L, 512)，作为下一层 Encoder 的输入（共堆叠 6 层）</div>
+    </div>
+  </div>
+
+<h4 class="tf-sec mem" id="mem">步骤 6：memory 桥（Encoder → Decoder 的唯一通道）</h4>
+  <div class="step">
+    <div class="badge">6</div>
+    <div class="step-body">
+      <div class="step-title">Encoder 最终输出（memory）</div>
+      <div class="step-desc">
+        第 6 层 Encoder 的输出就是整个编码器的最终表示，习惯上叫 <b>memory</b>。
+        它会被送到 <b>每一层</b> Decoder 的 Cross-Attention（步骤 10）当 <b>K 和 V</b>——
+        注意不是只给第一层，是 6 层 Decoder 每层的交叉注意力都用同一份 memory。
+        图中橙色粗线就是这条桥：源语言的信息全部通过它注入解码过程。
+      </div>
+      <div class="shape">memory：(B, L, 512)，L 为<b>源</b>序列长度</div>
+    </div>
+  </div>
+
+<h4 class="tf-sec dec" id="dec">Decoder 侧（步骤 7~13，整组重复 N=6 次）<span class="tag dec">橙色区</span></h4>
+
+  <div class="step">
+    <div class="badge">7</div>
+    <div class="step-body">
+      <div class="step-title">输出嵌入 + 位置编码<span class="en">Output Embedding + PE</span></div>
+      <div class="step-desc">
+        Decoder 的输入是<b>目标序列右移一位</b>（shifted right）：前面补 <code>&lt;sos&gt;</code>、去掉最后一个词。
+        这样位置 t 的输入对应 t−1 的真实 token，配合掩码保证预测第 t 个词时只能看到前 t−1 个——
+        即"用过去预测未来"，与推理时的自回归生成完全一致。
+      </div>
+      <div class="shape">输出：(B, Lₜ, 512)，Lₜ 为目标序列长度</div>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="badge">8</div>
+    <div class="step-body">
+      <div class="step-title">掩码多头自注意力<span class="en">Masked Multi-Head Self-Attention</span></div>
+      <div class="step-desc">
+        与步骤 2 相同的公式，但 <b>Q、K、V 来自目标序列自己</b>，且 scores 矩阵要加<b>因果掩码</b>：
+        位置 i 对位置 j（j &gt; i）的注意力分数设为 −∞，softmax 后权重为 0，即"未来不可见"。
+        没有这个掩码，训练时模型会直接"抄答案"（看到要预测的词），损失直接趋近 0 但毫无生成能力。
+      </div>
+      <div class="formula">scores = QKᵀ/√d_k + Mask　其中 Mask[i,j] = −∞ (j &gt; i)</div>
+      <div class="shape">scores：(B, 8, Lₜ, Lₜ) 的<b>下三角可见</b>矩阵</div>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="badge">9</div>
+    <div class="step-body">
+      <div class="step-title">Add &amp; Norm</div>
+      <div class="step-desc">同步骤 3：步骤 7 的输出经残差加回 + LayerNorm。输出作为步骤 10 的 Q 来源。</div>
+      <div class="shape">输出：(B, Lₜ, 512)</div>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="badge">10</div>
+    <div class="step-body">
+      <div class="step-title">交叉注意力<span class="en">Cross-Attention（Encoder-Decoder Attention）</span></div>
+      <div class="step-desc">
+        Decoder 与 Encoder 的<b>唯一信息交汇点</b>。三路来源不同：
+        <b>Q ← 步骤 9 的输出</b>（目标侧，"我现在要翻译到哪了"）；
+        <b>K、V ← 步骤 6 的 memory</b>（源侧，"原文说了什么"）。
+        直觉：用目标位置当 query 去"查"源句，把相关源词的信息抽取过来。
+        <b>训练时通常不需要掩码</b>——源句对解码器本来就是完整可见的。
+      </div>
+      <div class="formula">CrossAttn = softmax(Q·Kᵀ/√d_k)·V　（Q: 目标侧，K/V: 源侧）</div>
+      <div class="shape">scores：(B, 8, Lₜ, L) —— <b>不是方阵！</b>Q 长度为 Lₜ、K 长度为 L</div>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="badge">11</div>
+    <div class="step-body">
+      <div class="step-title">Add &amp; Norm</div>
+      <div class="step-desc">步骤 9 的输出经残差加回 + LayerNorm（残差来自 Cross-Attention 的输入，即步骤 9 的输出）。</div>
+      <div class="shape">输出：(B, Lₜ, 512)</div>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="badge">12</div>
+    <div class="step-body">
+      <div class="step-title">前馈网络<span class="en">Feed Forward</span></div>
+      <div class="step-desc">与步骤 4 完全相同：512 → 2048 → 512，逐位置非线性变换。</div>
+      <div class="shape">(B, Lₜ, 512) → (B, Lₜ, 2048) → (B, Lₜ, 512)</div>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="badge">13</div>
+    <div class="step-body">
+      <div class="step-title">Add &amp; Norm（最后一层 Decoder 的出口）</div>
+      <div class="step-desc">
+        残差 + LayerNorm。至此 6 层 Decoder 全部走完，输出就是最终的隐状态序列，
+        形状与目标序列对齐。之后的输出层（14~16）对<b>每个位置独立</b>做词表分类。
+      </div>
+      <div class="shape">输出：(B, Lₜ, 512)</div>
+    </div>
+  </div>
+
+<h4 class="tf-sec out" id="out">输出层（步骤 14~16，对每个位置独立执行）<span class="tag" style="background:var(--purple-bg);color:var(--purple)">紫色区</span></h4>
+
+  <div class="step">
+    <div class="badge">14</div>
+    <div class="step-body">
+      <div class="step-title">Linear 投影到词表</div>
+      <div class="step-desc">
+        一个全连接层把 512 维隐状态映射到词表大小 V 维（每个词一个分数，即 logit）。
+        权重通常与嵌入矩阵共享（weight tying），省参数且效果好。
+      </div>
+      <div class="shape">(B, Lₜ, 512) → (B, Lₜ, V)</div>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="badge">15</div>
+    <div class="step-body">
+      <div class="step-title">Softmax 归一化</div>
+      <div class="step-desc">
+        把 V 维 logits 转成概率分布。训练时配合交叉熵损失（内部就是 log_softmax + NLL）：
+        位置 t 的目标是右移后的真实 token t。
+      </div>
+      <div class="formula">P(w) = exp(z_w) / Σ<sub>v</sub> exp(z_v)</div>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="badge">16</div>
+    <div class="step-body">
+      <div class="step-title">输出概率分布 P(下一个词 | 已生成序列)</div>
+      <div class="step-desc">
+        <b>训练</b>：所有位置并行计算，一次前向得到全部预测，与真实目标逐位算交叉熵。<br>
+        <b>推理</b>：自回归生成——每次只取最后一个位置的概率，采样/greedy 选词，拼回输入再重复 7→16，
+        直到输出 <code>&lt;eos&gt;</code>。这就是推理慢的根源（每生成一个词都要完整跑一遍 Decoder）。
+      </div>
+      <div class="shape">输出：(B, Lₜ, V)，每行是一个词表上的概率分布</div>
+    </div>
+  </div>
+
+<h4 class="tf-sec" id="cmp">三种注意力对比（面试高频）</h4>
+  <table>
+    <tr>
+      <th></th>
+      <th>Self-Attention（步骤 2）</th>
+      <th>Masked Self-Attention（步骤 8）</th>
+      <th>Cross-Attention（步骤 10）</th>
+    </tr>
+    <tr><td><b>Q 来源</b></td><td>源序列</td><td>目标序列</td><td><b>目标序列</b>（步骤 9 输出）</td></tr>
+    <tr><td><b>K, V 来源</b></td><td>源序列（=Q）</td><td>目标序列（=Q）</td><td><b>源序列</b>（memory，步骤 6）</td></tr>
+    <tr><td><b>掩码</b></td><td>无（padding mask 除外）</td><td>因果掩码（未来 −∞）</td><td>通常无</td></tr>
+    <tr><td><b>scores 形状</b></td><td>(B, 8, L, L)</td><td>(B, 8, Lₜ, Lₜ) 下三角</td><td>(B, 8, Lₜ, L) 非方阵</td></tr>
+    <tr><td><b>作用</b></td><td>源句内部建依赖</td><td>目标句内部建依赖（只看历史）</td><td>从源句抽取对齐信息</td></tr>
+  </table>
+
+<h4 class="tf-sec" id="faq">易错点 FAQ</h4>
+  <table>
+    <tr><th style="width:40%">问题</th><th>答案</th></tr>
+    <tr>
+      <td>为什么除以 √d_k？</td>
+      <td>Q·K 点积的方差随维度增大（~d_k 量级），不缩放会导致 softmax 进入饱和区、梯度极小。除以 √64=8 把方差拉回 ~1。</td>
+    </tr>
+    <tr>
+      <td>为什么用 LayerNorm 不用 BatchNorm？</td>
+      <td>序列长度不定 + padding 干扰 batch 统计量；LN 沿特征维归一化，与序列长度和 batch 无关，推理时行为也一致。</td>
+    </tr>
+    <tr>
+      <td>残差连接加的是"谁的"输出？</td>
+      <td>每个子层（注意力/FFN）的<b>输入</b>：Add&amp;Norm(x + SubLayer(x))，x 就是上一个子层的输出。图中的灰色虚线。</td>
+    </tr>
+    <tr>
+      <td>Decoder 训练和推理有什么区别？</td>
+      <td>训练：teacher forcing + 全序列并行（掩码保证不偷看）；推理：自回归，一次生成一个词，每步都要重新前向。</td>
+    </tr>
+    <tr>
+      <td>memory 只给第一层 Decoder 吗？</td>
+      <td>不是。6 层 Decoder 的<b>每一层</b> Cross-Attention 都用同一份 memory 当 K、V。</td>
+    </tr>
+    <tr>
+      <td>多头为什么先拆再拼？</td>
+      <td>总计算量与单头 512 维相同，但 8 个 64 维子空间可以学到 8 种不同的关注模式，表达力更强。</td>
+    </tr>
+  </table>
+  <div class="note">
+    <b>一句话总览：</b>Encoder 用自注意力把源句编码成 memory（1~6）；
+    Decoder 一边用掩码自注意力看已生成的目标（7~9），一边用 Cross-Attention 从 memory 抽取源句信息（10~13），
+    最后逐位置分类出下一个词（14~16）。
+  </div>
+
+</div>
+
+
+<!-- ============ 12 ============ -->
+<h2 id="s13">13. 全链路递进关系总结</h2>
+<table>
+  <tr><th>模块</th><th>解决的「上一代」问题</th><th>代价/遗留问题</th></tr>
+  <tr><td>张量</td><td>—（数据载体）</td><td>—</td></tr>
+  <tr><td>激活函数</td><td>线性层学不了非线性</td><td>—</td></tr>
+  <tr><td>损失函数</td><td>需要误差标尺</td><td>—</td></tr>
+  <tr><td>参数初始化</td><td>训练起点/收敛稳定性</td><td>需与激活函数配套</td></tr>
+  <tr><td>Word2Vec</td><td>one-hot 无语义</td><td>静态向量，无上下文</td></tr>
+  <tr><td>RNN</td><td>词向量无顺序</td><td>梯度消失/爆炸，学不了长依赖</td></tr>
+  <tr><td>LSTM</td><td>RNN 梯度消失</td><td>参数多、无法并行</td></tr>
+  <tr><td>GRU</td><td>LSTM 太复杂</td><td>同 LSTM 的并行/长距离限制</td></tr>
+  <tr><td>Attention</td><td>Seq2Seq 固定向量丢信息</td><td>仍依赖 RNN，无法并行</td></tr>
+  <tr><td>Transformer</td><td>RNN 无法并行、长距离弱</td><td>自注意力计算量 $O(n^2)$</td></tr>
+</table>
+<p><strong>终极记忆链</strong>：<code>顺序缺失 → RNN</code>（引入循环）→ <code>梯度消失 → LSTM/GRU</code>（引入门控）→ <code>信息瓶颈 → Attention</code>（动态对齐）→ <code>无法并行 → Transformer</code>（纯注意力+位置编码）。</p>
+
+</div>
+</body>
+</html>

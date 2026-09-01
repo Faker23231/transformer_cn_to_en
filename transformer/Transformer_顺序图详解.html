@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Transformer 完整执行顺序图 · 详解</title>
+<style>
+  :root {
+    --blue: #1a73e8; --blue-bg: #e8f0fe;
+    --orange: #e37400; --orange-bg: #fef7e0;
+    --green: #188038; --green-bg: #e6f4ea;
+    --purple: #a142f4; --purple-bg: #f3e8fd;
+    --red: #e53935;
+    --text: #202124; --sub: #5f6368; --border: #dadce0;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 0;
+    font-family: "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
+    background: #f8f9fa; color: var(--text);
+    line-height: 1.75;
+  }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 24px 16px 64px; }
+  h1 { font-size: 26px; text-align: center; margin: 16px 0 4px; }
+  .subtitle { text-align: center; color: var(--sub); font-size: 14px; margin-bottom: 24px; }
+  .card {
+    background: #fff; border: 1px solid var(--border);
+    border-radius: 12px; padding: 20px 24px; margin: 16px 0;
+    box-shadow: 0 1px 3px rgba(0,0,0,.06);
+  }
+  .diagram-card { text-align: center; }
+  .diagram-card svg { width: 100%; max-width: 860px; height: auto; }
+  h2 {
+    font-size: 19px; margin: 8px 0 12px;
+    padding-left: 10px; border-left: 4px solid var(--blue);
+  }
+  h2.dec { border-color: var(--orange); }
+  h2.out { border-color: var(--purple); }
+  h2.mem { border-color: var(--sub); }
+  .step {
+    display: flex; gap: 14px; align-items: flex-start;
+    padding: 12px 0; border-bottom: 1px dashed var(--border);
+  }
+  .step:last-child { border-bottom: none; }
+  .badge {
+    flex: 0 0 34px; width: 34px; height: 34px; border-radius: 50%;
+    background: var(--red); color: #fff; font-weight: bold; font-size: 15px;
+    display: flex; align-items: center; justify-content: center;
+    margin-top: 3px;
+  }
+  .step-body { flex: 1; }
+  .step-title { font-weight: bold; font-size: 15.5px; }
+  .step-title .en { color: var(--sub); font-weight: normal; font-size: 13px; margin-left: 6px; }
+  .step-desc { font-size: 14px; color: #3c4043; margin-top: 2px; }
+  .shape {
+    display: inline-block; font-family: Consolas, "Courier New", monospace;
+    font-size: 12.5px; background: #f1f3f4; border-radius: 4px;
+    padding: 1px 8px; margin-top: 4px; color: #3c4043;
+  }
+  .formula {
+    background: #f8f9fa; border-left: 3px solid var(--blue);
+    padding: 8px 14px; margin: 6px 0; border-radius: 0 6px 6px 0;
+    font-family: "Cambria Math", "Times New Roman", serif;
+    font-style: italic; font-size: 15px; overflow-x: auto;
+  }
+  .note {
+    background: #fef7e0; border: 1px solid #fdd663;
+    border-radius: 8px; padding: 10px 14px; margin: 10px 0;
+    font-size: 13.5px; color: #7c5a00;
+  }
+  .note b { color: #b06000; }
+  table { border-collapse: collapse; width: 100%; margin: 10px 0; font-size: 13.5px; }
+  th, td { border: 1px solid var(--border); padding: 7px 10px; text-align: left; }
+  th { background: #f1f3f4; }
+  code {
+    background: #f1f3f4; border-radius: 4px; padding: 1px 6px;
+    font-family: Consolas, "Courier New", monospace; font-size: 13px;
+  }
+  .toc { font-size: 13.5px; color: var(--sub); }
+  .toc a { color: var(--blue); text-decoration: none; margin-right: 14px; }
+  .tag {
+    display: inline-block; font-size: 12px; border-radius: 10px;
+    padding: 0 10px; margin-left: 8px; vertical-align: 2px;
+  }
+  .tag.enc { background: var(--blue-bg); color: var(--blue); }
+  .tag.dec { background: var(--orange-bg); color: var(--orange); }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>Transformer 完整执行顺序图 · 逐步详解</h1>
+<div class="subtitle">基于 Attention Is All You Need（2017）· 编号 1 → 16 按数据流执行顺序 · d_model = 512, h = 8, d_k = d_v = 64, N = 6</div>
+
+<div class="card diagram-card">
+  <svg viewBox="0 0 680 1050" xmlns="http://www.w3.org/2000/svg" font-family="'Segoe UI','Microsoft YaHei',sans-serif">
+  <defs>
+  <marker id="arw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5F6368"/></marker>
+  <marker id="arwo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#E8710A"/></marker>
+  <marker id="arwg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#9AA0A6"/></marker>
+  </defs>
+  <rect width="680" height="1050" fill="#ffffff"/>
+  <text x="340" y="32" text-anchor="middle" font-size="18" font-weight="bold" fill="#202124">Transformer 完整执行顺序图（1 → 16）</text>
+  <text x="340" y="52" text-anchor="middle" font-size="12" fill="#5F6368">Encoder（左，×6 层）→ memory → Decoder（右，×6 层）→ 输出概率</text>
+  <text x="190" y="72" text-anchor="middle" font-size="14" font-weight="bold" fill="#1A73E8">Encoder（×6 层）</text>
+  <text x="190" y="88" text-anchor="middle" font-size="11" fill="#5F6368">输入：源序列（如 Je suis étudiant）</text>
+  <line x1="190" y1="92" x2="190" y2="99" stroke="#5F6368" stroke-width="1.8" marker-end="url(#arw)"/>
+  <text x="510" y="72" text-anchor="middle" font-size="14" font-weight="bold" fill="#E37400">Decoder（×6 层）</text>
+  <text x="510" y="88" text-anchor="middle" font-size="11" fill="#5F6368">输入：目标序列右移一位（&lt;sos&gt; je …）</text>
+  <line x1="510" y1="92" x2="510" y2="99" stroke="#5F6368" stroke-width="1.8" marker-end="url(#arw)"/>
+  <rect x="70" y="100" width="240" height="58" rx="8" fill="#E8F0FE" stroke="#1A73E8" stroke-width="1.5"/>
+  <text x="190" y="124" text-anchor="middle" font-size="13" font-weight="bold" fill="#202124">Input Embedding + 位置编码</text>
+  <text x="190" y="145" text-anchor="middle" font-size="10.5" fill="#5F6368">token → (B, L, 512)，乘 √d_model</text>
+  <rect x="70" y="184" width="240" height="66" rx="8" fill="#D2E3FC" stroke="#1A73E8" stroke-width="1.5"/>
+  <text x="190" y="210" text-anchor="middle" font-size="13" font-weight="bold" fill="#202124">Multi-Head Self-Attention</text>
+  <text x="190" y="228" text-anchor="middle" font-size="10.5" fill="#5F6368">Q=K=V ← 步骤1输出 | h=8 头, d_k=64</text>
+  <text x="190" y="243" text-anchor="middle" font-size="10.5" fill="#5F6368">softmax(QKᵀ/√d_k)·V</text>
+  <rect x="70" y="276" width="240" height="42" rx="8" fill="#E6F4EA" stroke="#188038" stroke-width="1.5"/>
+  <text x="190" y="301" text-anchor="middle" font-size="13" font-weight="bold" fill="#202124">Add &amp; Norm（残差 + LayerNorm）</text>
+  <rect x="70" y="344" width="240" height="66" rx="8" fill="#E8F0FE" stroke="#1A73E8" stroke-width="1.5"/>
+  <text x="190" y="370" text-anchor="middle" font-size="13" font-weight="bold" fill="#202124">Feed Forward（FFN）</text>
+  <text x="190" y="389" text-anchor="middle" font-size="10.5" fill="#5F6368">max(0, xW₁+b₁)W₂+b₂</text>
+  <text x="190" y="404" text-anchor="middle" font-size="10.5" fill="#5F6368">512 → 2048 → 512</text>
+  <rect x="70" y="436" width="240" height="42" rx="8" fill="#E6F4EA" stroke="#188038" stroke-width="1.5"/>
+  <text x="190" y="461" text-anchor="middle" font-size="13" font-weight="bold" fill="#202124">Add &amp; Norm（残差 + LayerNorm）</text>
+  <rect x="70" y="520" width="240" height="44" rx="10" fill="#ECEFF1" stroke="#5F6368" stroke-width="1.5"/>
+  <text x="190" y="539" text-anchor="middle" font-size="13" font-weight="bold" fill="#202124">Encoder 最终输出（memory）</text>
+  <text x="190" y="556" text-anchor="middle" font-size="10.5" fill="#5F6368">(B, L, 512) → 作每层 Cross-Attention 的 K、V</text>
+  <rect x="390" y="100" width="240" height="58" rx="8" fill="#FEF7E0" stroke="#F9AB00" stroke-width="1.5"/>
+  <text x="510" y="124" text-anchor="middle" font-size="13" font-weight="bold" fill="#202124">Output Embedding + 位置编码</text>
+  <text x="510" y="145" text-anchor="middle" font-size="10.5" fill="#5F6368">右移一位 + &lt;sos&gt; → (B, Lt, 512)</text>
+  <rect x="390" y="184" width="240" height="66" rx="8" fill="#FEEFC3" stroke="#E37400" stroke-width="1.5"/>
+  <text x="510" y="210" text-anchor="middle" font-size="13" font-weight="bold" fill="#202124">Masked Self-Attention</text>
+  <text x="510" y="228" text-anchor="middle" font-size="10.5" fill="#5F6368">多头自注意力 + 因果掩码</text>
+  <text x="510" y="243" text-anchor="middle" font-size="10.5" fill="#5F6368">只 attend 已生成的 token</text>
+  <rect x="390" y="276" width="240" height="42" rx="8" fill="#E6F4EA" stroke="#188038" stroke-width="1.5"/>
+  <text x="510" y="301" text-anchor="middle" font-size="13" font-weight="bold" fill="#202124">Add &amp; Norm（残差 + LayerNorm）</text>
+  <rect x="390" y="344" width="240" height="76" rx="8" fill="#FDE293" stroke="#E37400" stroke-width="2"/>
+  <text x="510" y="368" text-anchor="middle" font-size="13" font-weight="bold" fill="#202124">Cross-Attention（交叉注意力）</text>
+  <text x="510" y="388" text-anchor="middle" font-size="10.5" fill="#5F6368">Q ← 步骤 9 输出（目标侧）</text>
+  <text x="510" y="404" text-anchor="middle" font-size="10.5" fill="#5F6368">K, V ← 步骤 6 memory（源侧）</text>
+  <rect x="390" y="446" width="240" height="42" rx="8" fill="#E6F4EA" stroke="#188038" stroke-width="1.5"/>
+  <text x="510" y="469" text-anchor="middle" font-size="13" font-weight="bold" fill="#202124">Add &amp; Norm（残差 + LayerNorm）</text>
+  <rect x="390" y="514" width="240" height="66" rx="8" fill="#FEF7E0" stroke="#F9AB00" stroke-width="1.5"/>
+  <text x="510" y="542" text-anchor="middle" font-size="13" font-weight="bold" fill="#202124">Feed Forward（FFN）</text>
+  <text x="510" y="560" text-anchor="middle" font-size="10.5" fill="#5F6368">512 → 2048 → 512</text>
+  <rect x="390" y="606" width="240" height="42" rx="8" fill="#E6F4EA" stroke="#188038" stroke-width="1.5"/>
+  <text x="510" y="629" text-anchor="middle" font-size="13" font-weight="bold" fill="#202124">Add &amp; Norm（残差 + LayerNorm）</text>
+  <rect x="390" y="690" width="240" height="48" rx="8" fill="#F3E8FD" stroke="#A142F4" stroke-width="1.5"/>
+  <text x="510" y="714" text-anchor="middle" font-size="13" font-weight="bold" fill="#202124">Linear</text>
+  <text x="510" y="731" text-anchor="middle" font-size="10.5" fill="#5F6368">512 → V（词表大小）</text>
+  <rect x="390" y="764" width="240" height="42" rx="8" fill="#F3E8FD" stroke="#A142F4" stroke-width="1.5"/>
+  <text x="510" y="789" text-anchor="middle" font-size="13" font-weight="bold" fill="#202124">Softmax</text>
+  <rect x="390" y="832" width="240" height="48" rx="8" fill="#F3E8FD" stroke="#A142F4" stroke-width="1.5"/>
+  <text x="510" y="856" text-anchor="middle" font-size="13" font-weight="bold" fill="#202124">输出概率分布</text>
+  <text x="510" y="873" text-anchor="middle" font-size="10.5" fill="#5F6368">P(下一个词 | 已生成序列)</text>
+  <line x1="190" y1="158" x2="190" y2="183" stroke="#5F6368" stroke-width="1.8" marker-end="url(#arw)"/>
+  <line x1="190" y1="250" x2="190" y2="275" stroke="#5F6368" stroke-width="1.8" marker-end="url(#arw)"/>
+  <line x1="190" y1="318" x2="190" y2="343" stroke="#5F6368" stroke-width="1.8" marker-end="url(#arw)"/>
+  <line x1="190" y1="410" x2="190" y2="435" stroke="#5F6368" stroke-width="1.8" marker-end="url(#arw)"/>
+  <line x1="190" y1="478" x2="190" y2="519" stroke="#5F6368" stroke-width="1.8" marker-end="url(#arw)"/>
+  <line x1="510" y1="158" x2="510" y2="183" stroke="#5F6368" stroke-width="1.8" marker-end="url(#arw)"/>
+  <line x1="510" y1="250" x2="510" y2="275" stroke="#5F6368" stroke-width="1.8" marker-end="url(#arw)"/>
+  <line x1="510" y1="318" x2="510" y2="342" stroke="#5F6368" stroke-width="1.8" marker-end="url(#arw)"/>
+  <line x1="510" y1="420" x2="510" y2="445" stroke="#5F6368" stroke-width="1.8" marker-end="url(#arw)"/>
+  <line x1="510" y1="488" x2="510" y2="513" stroke="#5F6368" stroke-width="1.8" marker-end="url(#arw)"/>
+  <line x1="510" y1="580" x2="510" y2="605" stroke="#5F6368" stroke-width="1.8" marker-end="url(#arw)"/>
+  <line x1="510" y1="648" x2="510" y2="688" stroke="#5F6368" stroke-width="1.8" marker-end="url(#arw)"/>
+  <line x1="510" y1="738" x2="510" y2="763" stroke="#5F6368" stroke-width="1.8" marker-end="url(#arw)"/>
+  <line x1="510" y1="806" x2="510" y2="831" stroke="#5F6368" stroke-width="1.8" marker-end="url(#arw)"/>
+  <text x="524" y="336" font-size="11" font-style="italic" font-weight="bold" fill="#E37400">Q</text>
+  <path d="M310,542 H350 V382 H388" fill="none" stroke="#E8710A" stroke-width="2.5" marker-end="url(#arwo)"/>
+  <text x="364" y="374" text-anchor="middle" font-size="11" font-weight="bold" fill="#E8710A">K, V</text>
+  <path d="M190,171 H52 V297 H68" fill="none" stroke="#9AA0A6" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arwg)"/>
+  <path d="M190,331 H38 V457 H68" fill="none" stroke="#9AA0A6" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arwg)"/>
+  <path d="M510,171 H642 V297 H632" fill="none" stroke="#9AA0A6" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arwg)"/>
+  <path d="M510,331 H646 V467 H632" fill="none" stroke="#9AA0A6" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arwg)"/>
+  <path d="M510,501 H642 V627 H632" fill="none" stroke="#9AA0A6" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arwg)"/>
+  <line x1="30" y1="100" x2="30" y2="478" stroke="#5F6368" stroke-width="1.5"/>
+  <line x1="24" y1="100" x2="36" y2="100" stroke="#5F6368" stroke-width="1.5"/>
+  <line x1="24" y1="478" x2="36" y2="478" stroke="#5F6368" stroke-width="1.5"/>
+  <text x="30" y="92" text-anchor="middle" font-size="12" font-weight="bold" fill="#5F6368">×6</text>
+  <line x1="656" y1="100" x2="656" y2="648" stroke="#5F6368" stroke-width="1.5"/>
+  <line x1="650" y1="100" x2="662" y2="100" stroke="#5F6368" stroke-width="1.5"/>
+  <line x1="650" y1="648" x2="662" y2="648" stroke="#5F6368" stroke-width="1.5"/>
+  <text x="656" y="92" text-anchor="middle" font-size="12" font-weight="bold" fill="#5F6368">×6</text>
+  <g font-size="12" font-weight="bold" text-anchor="middle">
+  <circle cx="70" cy="100" r="12" fill="#E53935"/><text x="70" y="104.5" fill="#ffffff">1</text>
+  <circle cx="70" cy="184" r="12" fill="#E53935"/><text x="70" y="188.5" fill="#ffffff">2</text>
+  <circle cx="70" cy="276" r="12" fill="#E53935"/><text x="70" y="280.5" fill="#ffffff">3</text>
+  <circle cx="70" cy="344" r="12" fill="#E53935"/><text x="70" y="348.5" fill="#ffffff">4</text>
+  <circle cx="70" cy="436" r="12" fill="#E53935"/><text x="70" y="440.5" fill="#ffffff">5</text>
+  <circle cx="70" cy="520" r="12" fill="#E53935"/><text x="70" y="524.5" fill="#ffffff">6</text>
+  <circle cx="390" cy="100" r="12" fill="#E53935"/><text x="390" y="104.5" fill="#ffffff">7</text>
+  <circle cx="390" cy="184" r="12" fill="#E53935"/><text x="390" y="188.5" fill="#ffffff">8</text>
+  <circle cx="390" cy="276" r="12" fill="#E53935"/><text x="390" y="280.5" fill="#ffffff">9</text>
+  <circle cx="390" cy="344" r="12" fill="#E53935"/><text x="390" y="348.5" fill="#ffffff">10</text>
+  <circle cx="390" cy="446" r="12" fill="#E53935"/><text x="390" y="450.5" fill="#ffffff">11</text>
+  <circle cx="390" cy="514" r="12" fill="#E53935"/><text x="390" y="518.5" fill="#ffffff">12</text>
+  <circle cx="390" cy="606" r="12" fill="#E53935"/><text x="390" y="610.5" fill="#ffffff">13</text>
+  <circle cx="390" cy="690" r="12" fill="#E53935"/><text x="390" y="694.5" fill="#ffffff">14</text>
+  <circle cx="390" cy="764" r="12" fill="#E53935"/><text x="390" y="768.5" fill="#ffffff">15</text>
+  <circle cx="390" cy="832" r="12" fill="#E53935"/><text x="390" y="836.5" fill="#ffffff">16</text>
+  </g>
+  <rect x="40" y="902" width="600" height="130" rx="8" fill="#F8F9FA" stroke="#DADCE0"/>
+  <text x="60" y="924" font-size="12" font-weight="bold" fill="#202124">编号对照（按执行顺序 1 → 16）</text>
+  <text x="60" y="946" font-size="11" fill="#3C4043">Encoder 层内（×6）：1 嵌入+PE → 2 自注意力 → 3 Add&amp;Norm → 4 FFN → 5 Add&amp;Norm</text>
+  <text x="60" y="964" font-size="11" fill="#3C4043">6 memory：Encoder 最终输出 (B, L, 512)，作每层 Decoder 交叉注意力的 K、V</text>
+  <text x="60" y="982" font-size="11" fill="#3C4043">Decoder 层内（×6）：7 嵌入+PE → 8 掩码自注意力 → 9 Add&amp;Norm → 10 Cross-Attention（Q←9，K/V←6）</text>
+  <text x="60" y="1000" font-size="11" fill="#3C4043">→ 11 Add&amp;Norm → 12 FFN → 13 Add&amp;Norm</text>
+  <text x="60" y="1018" font-size="11" fill="#3C4043">输出层：14 Linear（512→V）→ 15 Softmax → 16 输出下一个词的概率</text>
+  </svg>
+</div>
+
+<div class="card">
+  <div class="toc">
+    <b>目录：</b>
+    <a href="#enc">Encoder 侧（1~5）</a>
+    <a href="#mem">memory 桥（6）</a>
+    <a href="#dec">Decoder 侧（7~13）</a>
+    <a href="#out">输出层（14~16）</a>
+    <a href="#cmp">三种注意力对比</a>
+    <a href="#faq">易错点 FAQ</a>
+  </div>
+</div>
+
+<div class="card" id="enc">
+  <h2>Encoder 侧（步骤 1~5，整组重复 N=6 次）<span class="tag enc">蓝色区</span></h2>
+
+  <div class="step">
+    <div class="badge">1</div>
+    <div class="step-body">
+      <div class="step-title">输入嵌入 + 位置编码<span class="en">Input Embedding + Positional Encoding</span></div>
+      <div class="step-desc">
+        源序列（如 "Je suis étudiant"）先查词表转成 one-hot，再乘嵌入矩阵得到稠密向量；
+        因为自注意力本身<b>不含位置信息</b>（打乱词序结果不变），必须叠加位置编码注入顺序信息。
+        嵌入结果乘 <code>√d_model</code>（=√512≈22.6）是为了让嵌入值和 PE 的量级匹配，不被 PE 淹没。
+      </div>
+      <div class="formula">PE(pos, 2i) = sin(pos / 10000<sup>2i/d</sup>)　　PE(pos, 2i+1) = cos(pos / 10000<sup>2i/d</sup>)</div>
+      <div class="shape">输出：(B, L, 512)，L 为源序列长度</div>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="badge">2</div>
+    <div class="step-body">
+      <div class="step-title">多头自注意力<span class="en">Multi-Head Self-Attention</span></div>
+      <div class="step-desc">
+        同一份输入分别经三个线性层得到 <b>Q、K、V</b>（这就是"自"注意力——Q、K、V 全来自自己）。
+        拆成 h=8 个头，每头维度 d_k=d_v=64（8×64=512），各头独立算注意力后再拼接。
+        多头的意义：不同头可以关注不同模式（语法依赖、邻近词、远距离搭配……）。
+      </div>
+      <div class="formula">Attention(Q, K, V) = softmax(QKᵀ / √d_k) · V</div>
+      <div class="formula">MultiHead(Q,K,V) = Concat(head₁,…,head₈)·W<sup>O</sup></div>
+      <div class="shape">单头 scores：(B, 8, L, L)　→　输出拼回 (B, L, 512)</div>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="badge">3</div>
+    <div class="step-body">
+      <div class="step-title">Add &amp; Norm<span class="en">残差连接 + LayerNorm</span></div>
+      <div class="step-desc">
+        <b>残差</b>：把步骤 2 的输入直接加回来（图中灰色虚线 shortcut），
+        缓解深层网络梯度消失，让每层只需学习"增量"。<br>
+        <b>LayerNorm</b>：对每个 token 的 512 维向量做归一化（按特征维度，不是按 batch），
+        稳定训练、加快收敛。NLP 序列长度不定，LN 比 BN 更适合。
+      </div>
+      <div class="formula">output = LayerNorm(x + SubLayer(x))</div>
+      <div class="shape">输出：(B, L, 512)</div>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="badge">4</div>
+    <div class="step-body">
+      <div class="step-title">前馈网络<span class="en">Position-wise Feed-Forward</span></div>
+      <div class="step-desc">
+        两层全连接，先升维到 2048（4 倍扩展）再降回 512，中间用 ReLU。
+        "Position-wise" 指对<b>每个位置独立</b>用同一组权重（等价于 kernel=1 的一维卷积）。
+        注意力负责" Mixing 信息"（词与词交互），FFN 负责"对每个位置做非线性变换/存储知识"。
+      </div>
+      <div class="formula">FFN(x) = max(0, x·W₁ + b₁)·W₂ + b₂</div>
+      <div class="shape">(B, L, 512) → (B, L, 2048) → (B, L, 512)</div>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="badge">5</div>
+    <div class="step-body">
+      <div class="step-title">Add &amp; Norm（第二次）</div>
+      <div class="step-desc">
+        与步骤 3 相同：FFN 的输入（步骤 3 的输出）经虚线 shortcut 加回来，再做 LayerNorm。
+        至此一个 Encoder 层结束：<b>每个子模块（注意力、FFN）都跟一个 Add&amp;Norm 配对</b>——这是 Transformer 的标准节奏。
+      </div>
+      <div class="shape">输出：(B, L, 512)，作为下一层 Encoder 的输入（共堆叠 6 层）</div>
+    </div>
+  </div>
+</div>
+
+<div class="card" id="mem">
+  <h2 class="mem">步骤 6：memory 桥（Encoder → Decoder 的唯一通道）</h2>
+  <div class="step">
+    <div class="badge">6</div>
+    <div class="step-body">
+      <div class="step-title">Encoder 最终输出（memory）</div>
+      <div class="step-desc">
+        第 6 层 Encoder 的输出就是整个编码器的最终表示，习惯上叫 <b>memory</b>。
+        它会被送到 <b>每一层</b> Decoder 的 Cross-Attention（步骤 10）当 <b>K 和 V</b>——
+        注意不是只给第一层，是 6 层 Decoder 每层的交叉注意力都用同一份 memory。
+        图中橙色粗线就是这条桥：源语言的信息全部通过它注入解码过程。
+      </div>
+      <div class="shape">memory：(B, L, 512)，L 为<b>源</b>序列长度</div>
+    </div>
+  </div>
+</div>
+
+<div class="card" id="dec">
+  <h2 class="dec">Decoder 侧（步骤 7~13，整组重复 N=6 次）<span class="tag dec">橙色区</span></h2>
+
+  <div class="step">
+    <div class="badge">7</div>
+    <div class="step-body">
+      <div class="step-title">输出嵌入 + 位置编码<span class="en">Output Embedding + PE</span></div>
+      <div class="step-desc">
+        Decoder 的输入是<b>目标序列右移一位</b>（shifted right）：前面补 <code>&lt;sos&gt;</code>、去掉最后一个词。
+        这样位置 t 的输入对应 t−1 的真实 token，配合掩码保证预测第 t 个词时只能看到前 t−1 个——
+        即"用过去预测未来"，与推理时的自回归生成完全一致。
+      </div>
+      <div class="shape">输出：(B, Lₜ, 512)，Lₜ 为目标序列长度</div>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="badge">8</div>
+    <div class="step-body">
+      <div class="step-title">掩码多头自注意力<span class="en">Masked Multi-Head Self-Attention</span></div>
+      <div class="step-desc">
+        与步骤 2 相同的公式，但 <b>Q、K、V 来自目标序列自己</b>，且 scores 矩阵要加<b>因果掩码</b>：
+        位置 i 对位置 j（j &gt; i）的注意力分数设为 −∞，softmax 后权重为 0，即"未来不可见"。
+        没有这个掩码，训练时模型会直接"抄答案"（看到要预测的词），损失直接趋近 0 但毫无生成能力。
+      </div>
+      <div class="formula">scores = QKᵀ/√d_k + Mask　其中 Mask[i,j] = −∞ (j &gt; i)</div>
+      <div class="shape">scores：(B, 8, Lₜ, Lₜ) 的<b>下三角可见</b>矩阵</div>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="badge">9</div>
+    <div class="step-body">
+      <div class="step-title">Add &amp; Norm</div>
+      <div class="step-desc">同步骤 3：步骤 7 的输出经残差加回 + LayerNorm。输出作为步骤 10 的 Q 来源。</div>
+      <div class="shape">输出：(B, Lₜ, 512)</div>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="badge">10</div>
+    <div class="step-body">
+      <div class="step-title">交叉注意力<span class="en">Cross-Attention（Encoder-Decoder Attention）</span></div>
+      <div class="step-desc">
+        Decoder 与 Encoder 的<b>唯一信息交汇点</b>。三路来源不同：
+        <b>Q ← 步骤 9 的输出</b>（目标侧，"我现在要翻译到哪了"）；
+        <b>K、V ← 步骤 6 的 memory</b>（源侧，"原文说了什么"）。
+        直觉：用目标位置当 query 去"查"源句，把相关源词的信息抽取过来。
+        <b>训练时通常不需要掩码</b>——源句对解码器本来就是完整可见的。
+      </div>
+      <div class="formula">CrossAttn = softmax(Q·Kᵀ/√d_k)·V　（Q: 目标侧，K/V: 源侧）</div>
+      <div class="shape">scores：(B, 8, Lₜ, L) —— <b>不是方阵！</b>Q 长度为 Lₜ、K 长度为 L</div>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="badge">11</div>
+    <div class="step-body">
+      <div class="step-title">Add &amp; Norm</div>
+      <div class="step-desc">步骤 9 的输出经残差加回 + LayerNorm（残差来自 Cross-Attention 的输入，即步骤 9 的输出）。</div>
+      <div class="shape">输出：(B, Lₜ, 512)</div>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="badge">12</div>
+    <div class="step-body">
+      <div class="step-title">前馈网络<span class="en">Feed Forward</span></div>
+      <div class="step-desc">与步骤 4 完全相同：512 → 2048 → 512，逐位置非线性变换。</div>
+      <div class="shape">(B, Lₜ, 512) → (B, Lₜ, 2048) → (B, Lₜ, 512)</div>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="badge">13</div>
+    <div class="step-body">
+      <div class="step-title">Add &amp; Norm（最后一层 Decoder 的出口）</div>
+      <div class="step-desc">
+        残差 + LayerNorm。至此 6 层 Decoder 全部走完，输出就是最终的隐状态序列，
+        形状与目标序列对齐。之后的输出层（14~16）对<b>每个位置独立</b>做词表分类。
+      </div>
+      <div class="shape">输出：(B, Lₜ, 512)</div>
+    </div>
+  </div>
+</div>
+
+<div class="card" id="out">
+  <h2 class="out">输出层（步骤 14~16，对每个位置独立执行）<span class="tag" style="background:var(--purple-bg);color:var(--purple)">紫色区</span></h2>
+
+  <div class="step">
+    <div class="badge">14</div>
+    <div class="step-body">
+      <div class="step-title">Linear 投影到词表</div>
+      <div class="step-desc">
+        一个全连接层把 512 维隐状态映射到词表大小 V 维（每个词一个分数，即 logit）。
+        权重通常与嵌入矩阵共享（weight tying），省参数且效果好。
+      </div>
+      <div class="shape">(B, Lₜ, 512) → (B, Lₜ, V)</div>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="badge">15</div>
+    <div class="step-body">
+      <div class="step-title">Softmax 归一化</div>
+      <div class="step-desc">
+        把 V 维 logits 转成概率分布。训练时配合交叉熵损失（内部就是 log_softmax + NLL）：
+        位置 t 的目标是右移后的真实 token t。
+      </div>
+      <div class="formula">P(w) = exp(z_w) / Σ<sub>v</sub> exp(z_v)</div>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="badge">16</div>
+    <div class="step-body">
+      <div class="step-title">输出概率分布 P(下一个词 | 已生成序列)</div>
+      <div class="step-desc">
+        <b>训练</b>：所有位置并行计算，一次前向得到全部预测，与真实目标逐位算交叉熵。<br>
+        <b>推理</b>：自回归生成——每次只取最后一个位置的概率，采样/greedy 选词，拼回输入再重复 7→16，
+        直到输出 <code>&lt;eos&gt;</code>。这就是推理慢的根源（每生成一个词都要完整跑一遍 Decoder）。
+      </div>
+      <div class="shape">输出：(B, Lₜ, V)，每行是一个词表上的概率分布</div>
+    </div>
+  </div>
+</div>
+
+<div class="card" id="cmp">
+  <h2>三种注意力对比（面试高频）</h2>
+  <table>
+    <tr>
+      <th></th>
+      <th>Self-Attention（步骤 2）</th>
+      <th>Masked Self-Attention（步骤 8）</th>
+      <th>Cross-Attention（步骤 10）</th>
+    </tr>
+    <tr><td><b>Q 来源</b></td><td>源序列</td><td>目标序列</td><td><b>目标序列</b>（步骤 9 输出）</td></tr>
+    <tr><td><b>K, V 来源</b></td><td>源序列（=Q）</td><td>目标序列（=Q）</td><td><b>源序列</b>（memory，步骤 6）</td></tr>
+    <tr><td><b>掩码</b></td><td>无（padding mask 除外）</td><td>因果掩码（未来 −∞）</td><td>通常无</td></tr>
+    <tr><td><b>scores 形状</b></td><td>(B, 8, L, L)</td><td>(B, 8, Lₜ, Lₜ) 下三角</td><td>(B, 8, Lₜ, L) 非方阵</td></tr>
+    <tr><td><b>作用</b></td><td>源句内部建依赖</td><td>目标句内部建依赖（只看历史）</td><td>从源句抽取对齐信息</td></tr>
+  </table>
+</div>
+
+<div class="card" id="faq">
+  <h2>易错点 FAQ</h2>
+  <table>
+    <tr><th style="width:40%">问题</th><th>答案</th></tr>
+    <tr>
+      <td>为什么除以 √d_k？</td>
+      <td>Q·K 点积的方差随维度增大（~d_k 量级），不缩放会导致 softmax 进入饱和区、梯度极小。除以 √64=8 把方差拉回 ~1。</td>
+    </tr>
+    <tr>
+      <td>为什么用 LayerNorm 不用 BatchNorm？</td>
+      <td>序列长度不定 + padding 干扰 batch 统计量；LN 沿特征维归一化，与序列长度和 batch 无关，推理时行为也一致。</td>
+    </tr>
+    <tr>
+      <td>残差连接加的是"谁的"输出？</td>
+      <td>每个子层（注意力/FFN）的<b>输入</b>：Add&amp;Norm(x + SubLayer(x))，x 就是上一个子层的输出。图中的灰色虚线。</td>
+    </tr>
+    <tr>
+      <td>Decoder 训练和推理有什么区别？</td>
+      <td>训练：teacher forcing + 全序列并行（掩码保证不偷看）；推理：自回归，一次生成一个词，每步都要重新前向。</td>
+    </tr>
+    <tr>
+      <td>memory 只给第一层 Decoder 吗？</td>
+      <td>不是。6 层 Decoder 的<b>每一层</b> Cross-Attention 都用同一份 memory 当 K、V。</td>
+    </tr>
+    <tr>
+      <td>多头为什么先拆再拼？</td>
+      <td>总计算量与单头 512 维相同，但 8 个 64 维子空间可以学到 8 种不同的关注模式，表达力更强。</td>
+    </tr>
+  </table>
+  <div class="note">
+    <b>一句话总览：</b>Encoder 用自注意力把源句编码成 memory（1~6）；
+    Decoder 一边用掩码自注意力看已生成的目标（7~9），一边用 Cross-Attention 从 memory 抽取源句信息（10~13），
+    最后逐位置分类出下一个词（14~16）。
+  </div>
+</div>
+
+<div class="subtitle" style="margin-top:8px">
+  配套文件：Transformer_详细顺序图.md（笔记） · Transformer_顺序图.svg（纯图） · 本页（图 + 讲解）
+</div>
+
+</div>
+</body>
+</html>

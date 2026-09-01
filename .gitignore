@@ -1,0 +1,16 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# 虚拟环境 / IDE
+.venv/
+venv/
+.idea/
+.vscode/
+
+# 训练产物
+logs/
+models/*.pt
+models/*.pth
+data/processed/
