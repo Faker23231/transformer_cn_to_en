@@ -10,7 +10,7 @@ import torch  # PyTorch 深度学习框架
 from train import train  # 训练流程
 from evaluate import run_evaluate  # 评估流程
 from predict import run_predict  # 交互式翻译
-from transformer import config
+import config  # 项目配置
 
 
 def main():
