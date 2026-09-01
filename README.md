@@ -122,3 +122,4 @@ tensorboard --logdir logs
 - `data/processed/`、`logs/`、`models/model.pt` 已加入 `.gitignore`，克隆仓库后需重新执行 `process.py` 与 `train.py`
 - 有 CUDA 时自动使用 GPU，否则回退 CPU
 - `transformer/Transformer_顺序图.svg` 与 `Transformer_顺序图详解.html` 为数据流与调用顺序的可视化说明
+- 内含详细图标教程:深度学习_完整版.html
